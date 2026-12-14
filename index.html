@@ -27,6 +27,12 @@
         "areaServed": "CA"
     }
     </script>
+    <script>
+        // Scroll animations are only switched on when the browser supports them and the visitor allows motion.
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('js-anim');
+        }
+    </script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -77,6 +83,23 @@
         .modal-backdrop {
             background: rgba(15, 23, 42, 0.65);
             backdrop-filter: blur(4px);
+        }
+
+        /* ---- Gentle scroll animations (only active when js-anim is set; see head script) ---- */
+        .js-anim .reveal {
+            opacity: 0;
+            translate: 0 18px;
+            transition: opacity 0.7s ease, translate 0.7s ease;
+            transition-delay: var(--reveal-delay, 0ms);
+        }
+        .js-anim .reveal.is-visible { opacity: 1; translate: 0 0; }
+        .bar-fill { transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: 250ms; }
+        .js-anim .bar-fill:not(.is-filled) { width: 0 !important; }
+        .quiz-bar { transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto !important; }
+            .animate-pulse { animation: none !important; }
+            .bar-fill, .quiz-bar { transition: none !important; }
         }
     </style>
 </head>
@@ -211,11 +234,11 @@
                                 <div class="p-4 rounded-xl bg-tealPrimary text-white shadow-md">
                                     <div class="text-xs text-teal-200 font-medium">Quarterly Target Attainment</div>
                                     <div class="text-2xl font-bold mt-1 flex justify-between items-baseline">
-                                        <span>142%</span>
+                                        <span data-countup>142%</span>
                                         <span class="text-xs text-emerald-300 font-semibold">+38% vs Prior Quarter</span>
                                     </div>
                                     <div class="w-full bg-tealDark rounded-full h-2 mt-3">
-                                        <div class="bg-orangeAccent h-2 rounded-full" style="width: 85%"></div>
+                                        <div class="bg-orangeAccent h-2 rounded-full bar-fill" style="--w: 85%; width: var(--w)"></div>
                                     </div>
                                 </div>
 
@@ -451,11 +474,11 @@
                         <p class="text-sm text-slate-300">Helped a series A digital health company map multi-stakeholder clinical and IT committees.</p>
                         <div class="pt-4 border-t border-slate-700/80 grid grid-cols-2 gap-4">
                             <div>
-                                <div class="text-2xl font-extrabold text-emerald-400">2.8x</div>
+                                <div class="text-2xl font-extrabold text-emerald-400" data-countup>2.8x</div>
                                 <div class="text-xs text-slate-400">Deal Size Growth</div>
                             </div>
                             <div>
-                                <div class="text-2xl font-extrabold text-emerald-400">45 Days</div>
+                                <div class="text-2xl font-extrabold text-emerald-400" data-countup>45 Days</div>
                                 <div class="text-xs text-slate-400">Average Cycle Reduction</div>
                             </div>
                         </div>
@@ -468,11 +491,11 @@
                         <p class="text-sm text-slate-300">Transitioned founder-led sales into a 4-person outbound account executive team.</p>
                         <div class="pt-4 border-t border-slate-700/80 grid grid-cols-2 gap-4">
                             <div>
-                                <div class="text-2xl font-extrabold text-emerald-400">$2.4M</div>
+                                <div class="text-2xl font-extrabold text-emerald-400" data-countup>$2.4M</div>
                                 <div class="text-xs text-slate-400">New ARR Added</div>
                             </div>
                             <div>
-                                <div class="text-2xl font-extrabold text-emerald-400">100%</div>
+                                <div class="text-2xl font-extrabold text-emerald-400" data-countup>100%</div>
                                 <div class="text-xs text-slate-400">Founder Selling Handoff</div>
                             </div>
                         </div>
@@ -559,6 +582,84 @@
                 <!-- 3 Post Cards Grid -->
                 <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
                     
+                    <!-- New article: is-your-marketing-agency-working -->
+                    <article class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div class="p-6 space-y-4">
+                            <div class="flex items-center justify-between text-xs font-semibold">
+                                <span class="px-3 py-1 rounded-full bg-tealPrimary/10 text-tealPrimary uppercase tracking-wider">Insights</span>
+                                <div class="text-slate-400 flex items-center gap-2">
+                                    <span>Dec 2026</span>
+                                    <span>&bull;</span>
+                                    <span>4 min read</span>
+                                </div>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 hover:text-orangeAccent transition-colors">
+                                <a href="/insights/is-your-marketing-agency-working/">How to Tell If Your Marketing Agency Is Actually Working</a>
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Five plain-English questions that show whether your agency's work is turning into customers, and the warning signs to look for.
+                            </p>
+                        </div>
+                        <div class="px-6 pb-6 pt-2">
+                            <a href="/insights/is-your-marketing-agency-working/" class="inline-flex items-center text-sm font-bold text-orangeAccent hover:text-orangeHover gap-1 group">
+                                <span>Read Article</span>
+                                <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- New article: five-numbers-to-review-every-month -->
+                    <article class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div class="p-6 space-y-4">
+                            <div class="flex items-center justify-between text-xs font-semibold">
+                                <span class="px-3 py-1 rounded-full bg-tealPrimary/10 text-tealPrimary uppercase tracking-wider">Insights</span>
+                                <div class="text-slate-400 flex items-center gap-2">
+                                    <span>Dec 2026</span>
+                                    <span>&bull;</span>
+                                    <span>4 min read</span>
+                                </div>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 hover:text-orangeAccent transition-colors">
+                                <a href="/insights/five-numbers-to-review-every-month/">The Five Numbers Every Business Owner Should Review Every Month</a>
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                A simple five-number checklist for seeing whether your sales and marketing are working, with a worked example you can copy.
+                            </p>
+                        </div>
+                        <div class="px-6 pb-6 pt-2">
+                            <a href="/insights/five-numbers-to-review-every-month/" class="inline-flex items-center text-sm font-bold text-orangeAccent hover:text-orangeHover gap-1 group">
+                                <span>Read Article</span>
+                                <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- New article: time-to-stop-doing-all-the-selling -->
+                    <article class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div class="p-6 space-y-4">
+                            <div class="flex items-center justify-between text-xs font-semibold">
+                                <span class="px-3 py-1 rounded-full bg-tealPrimary/10 text-tealPrimary uppercase tracking-wider">Insights</span>
+                                <div class="text-slate-400 flex items-center gap-2">
+                                    <span>Dec 2026</span>
+                                    <span>&bull;</span>
+                                    <span>3 min read</span>
+                                </div>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 hover:text-orangeAccent transition-colors">
+                                <a href="/insights/time-to-stop-doing-all-the-selling/">Five Signs It's Time to Stop Doing All the Selling Yourself</a>
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Five signs that founder-led selling is capping your growth, and a 30-day plan for handing off the first pieces.
+                            </p>
+                        </div>
+                        <div class="px-6 pb-6 pt-2">
+                            <a href="/insights/time-to-stop-doing-all-the-selling/" class="inline-flex items-center text-sm font-bold text-orangeAccent hover:text-orangeHover gap-1 group">
+                                <span>Read Article</span>
+                                <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            </a>
+                        </div>
+                    </article>
+
                     <!-- Card 1 -->
                     <article class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
                         <div class="p-6 space-y-4">
@@ -652,7 +753,7 @@
                             The Revenue Operator: Weekly B2B sales playbooks and growth tactics delivered to your inbox
                         </h3>
 
-                        <form action="https://api.web3forms.com/submit" method="POST" class="pt-2 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+                        <form action="https://api.web3forms.com/submit" method="POST" onsubmit="handleNewsletterSubmit(event)" class="pt-2 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
     <input type="hidden" name="access_key" value="c438dc0d-0228-4904-acff-8bbdc79cff8f">
     <input type="hidden" name="subject" value="New Newsletter Subscriber">
     <input type="checkbox" name="botcheck" style="display: none;">
@@ -670,6 +771,7 @@
         Subscribe Free
     </button>
 </form>
+                        <p class="text-xs text-teal-100/80">By subscribing you agree to receive emails from LaunchScale. You can unsubscribe at any time.</p>
 
                         <p class="text-xs text-teal-200">No spam. Unsubscribe anytime. Joined by 3,500+ B2B tech & services founders.</p>
                     </div>
@@ -733,7 +835,7 @@
                 <div class="md:col-span-4 space-y-3">
                     <div class="font-bold text-white uppercase text-xs tracking-wider">The Revenue Operator</div>
                     <p class="text-xs text-slate-400">Weekly B2B sales playbooks and growth tactics delivered to your inbox.</p>
-                    <form action="https://api.web3forms.com/submit" method="POST" class="flex gap-2">
+                    <form action="https://api.web3forms.com/submit" method="POST" onsubmit="handleNewsletterSubmit(event)" class="flex gap-2">
     <input type="hidden" name="access_key" value="c438dc0d-0228-4904-acff-8bbdc79cff8f">
     <input type="hidden" name="subject" value="New Newsletter Subscriber (Footer)">
     <input type="checkbox" name="botcheck" style="display: none;">
@@ -748,6 +850,7 @@
         Join
     </button>
 </form>
+                    <p class="text-[11px] text-slate-500">By subscribing you agree to receive emails from LaunchScale. You can unsubscribe at any time.</p>
                 </div>
             </div>
 
@@ -782,63 +885,51 @@
         </div>
     </div>
 
-    <!-- MODAL 2: ASYNC INTAKE FORM MODAL -->
+    <!-- MODAL 2: STEP-BY-STEP GROWTH INTAKE QUIZ -->
     <div id="intakeModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div onclick="closeModal('intakeModal')" class="absolute inset-0 modal-backdrop"></div>
-        <div class="relative bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden z-10 p-6 sm:p-8 space-y-6">
+        <div class="relative bg-white w-full max-w-xl rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto z-10 p-6 sm:p-8 space-y-6" role="dialog" aria-modal="true" aria-labelledby="intakeTitle">
             <div class="flex justify-between items-center border-b border-slate-100 pb-4">
                 <div>
-                    <h3 class="text-xl font-bold text-tealPrimary">2-Minute Growth Intake</h3>
-                    <p class="text-xs text-slate-500">Get customized feedback on your commercial bottleneck.</p>
+                    <h3 id="intakeTitle" class="text-xl font-bold text-tealPrimary">2-Minute Growth Intake</h3>
+                    <p id="intakeSubtitle" class="text-xs text-slate-500">Answer 8 quick questions for an instant snapshot of where to focus first.</p>
                 </div>
-                <button onclick="closeModal('intakeModal')" class="text-slate-400 hover:text-slate-600">
+                <button onclick="closeModal('intakeModal')" class="text-slate-400 hover:text-slate-600" aria-label="Close">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
-            <form id="intakeForm" onsubmit="handleIntakeSubmit(event)" class="space-y-4">
+            <form id="intakeForm" onsubmit="handleIntakeSubmit(event)" class="space-y-5" novalidate>
                 <input type="hidden" name="access_key" value="c438dc0d-0228-4904-acff-8bbdc79cff8f">
-                <input type="hidden" name="subject" value="New Revenue Intake Request">
+                <input type="hidden" name="subject" value="New Growth Intake">
+                <input type="hidden" name="result_label" value="">
+                <input type="hidden" name="overall_score" value="">
+                <input type="hidden" name="area_scores" value="">
+                <input type="hidden" name="focus_areas" value="">
                 <input type="checkbox" name="botcheck" style="display: none;">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">1. Current ARR / Revenue Stage</label>
-                    <select name="revenue_stage" required class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary">
-                        <option value="">Select revenue stage...</option>
-                        <option value="sub1m">Under $1M ARR</option>
-                        <option value="1to5m">$1M – $5M ARR</option>
-                        <option value="5to10m">$5M – $10M ARR</option>
-                        <option value="10mplus">$10M+ ARR</option>
-                    </select>
-                </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">2. Primary Bottleneck</label>
-                    <select name="primary_bottleneck" required class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary">
-                        <option value="">Select main friction point...</option>
-                        <option value="founder">Founder stuck in sales / cannot delegate</option>
-                        <option value="conversion">Low lead conversion / unmapped playbook</option>
-                        <option value="cycle">Long enterprise sales cycle & procurement delays</option>
-                        <option value="reps">Inconsistent Rep performance & onboarding</option>
-                    </select>
+                    <div class="flex justify-between text-xs font-semibold text-slate-500">
+                        <span id="quizStepLabel">Step 1 of 5</span>
+                        <span id="quizStepTitle"></span>
+                    </div>
+                    <div class="h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
+                        <div id="quizProgressBar" class="h-2 bg-orangeAccent rounded-full quiz-bar" style="width: 20%"></div>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">3. Your Work Email</label>
-                    <input type="email" name="email" required placeholder="name@company.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary">
-                </div>
+                <div id="quizSteps"></div>
 
-                <p id="intakeError" class="hidden text-xs text-red-600">Something went wrong sending your request. Please try again in a moment.</p>
-                <button type="submit" class="w-full py-4 text-sm font-bold text-white bg-orangeAccent rounded-xl hover:bg-orangeHover transition shadow-lg mt-2">
-                    Submit Intake & Request Analysis
-                </button>
+                <p id="quizHint" class="hidden text-xs text-amber-700" role="alert"></p>
+                <p id="intakeError" class="hidden text-xs text-red-600" role="alert">Something went wrong sending your answers. Please try again in a moment.</p>
+
+                <div class="flex gap-3 pt-3 pb-2 -mb-2 sticky bottom-0 bg-white">
+                    <button type="button" id="quizBack" onclick="quizBack()" class="hidden px-5 py-3.5 text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition">Back</button>
+                    <button type="submit" id="quizNext" class="flex-1 py-3.5 text-sm font-bold text-white bg-orangeAccent rounded-xl hover:bg-orangeHover transition shadow-lg">Next</button>
+                </div>
             </form>
 
-            <div id="intakeSuccess" class="hidden text-center space-y-4 py-6">
-                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
-                <h4 class="text-xl font-bold text-tealPrimary">Intake Received!</h4>
-                <p class="text-sm text-slate-600">Our senior partner will review your inputs and reply within 24 hours.</p>
-                <button onclick="closeModal('intakeModal')" class="px-6 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-lg text-sm">Close</button>
-            </div>
+            <div id="intakeResults" class="hidden space-y-6"></div>
         </div>
     </div>
 
@@ -920,6 +1011,9 @@
     <script>
         function openModal(modalId) {
             const modal = document.getElementById(modalId);
+            if (modalId === 'intakeModal' && typeof quizState !== 'undefined' && quizState.done) {
+                resetQuiz();
+            }
             if (modal) {
                 modal.classList.remove('hidden');
                 document.body.style.overflow = 'hidden';
@@ -941,11 +1035,27 @@
             }
         }
 
-        function handleNewsletterSubmit(e) {
+        async function handleNewsletterSubmit(e) {
             e.preventDefault();
             const form = e.target;
-            form.reset();
-            openModal('newsletterModal');
+            const button = form.querySelector('button[type="submit"]');
+            let note = form.parentElement.querySelector('[data-form-message]');
+            if (!note) {
+                note = document.createElement('p');
+                note.setAttribute('data-form-message', '');
+                note.className = 'text-xs mt-2 text-rose-300';
+                form.insertAdjacentElement('afterend', note);
+            }
+            note.textContent = '';
+            button.disabled = true;
+            const sent = await sendToWeb3Forms(form);
+            button.disabled = false;
+            if (sent) {
+                form.reset();
+                openModal('newsletterModal');
+            } else {
+                note.textContent = 'Sorry, we could not complete your subscription. Please try again in a moment.';
+            }
         }
 
         // Sends a form's fields to Web3Forms, which emails them to LaunchScale.
@@ -964,23 +1074,329 @@
             }
         }
 
+        // ---------------------------------------------------------------
+        // Growth intake quiz
+        // ---------------------------------------------------------------
+        const QUIZ_STEPS = [
+            {
+                title: 'About your business',
+                questions: [
+                    { name: 'annual_revenue', grid: true, text: 'Roughly how much revenue does your business bring in each year?', options: [
+                        { t: 'Under $1M' }, { t: '$1M – $5M' }, { t: '$5M – $10M' }, { t: '$10M or more' }
+                    ] },
+                    { name: 'biggest_bottleneck', text: 'What is the biggest thing holding your growth back?', options: [
+                        { t: "I'm stuck doing most of the selling myself" },
+                        { t: 'Not enough good leads are coming in' },
+                        { t: 'Leads come in, but too few become customers' },
+                        { t: 'Deals take too long to close' },
+                        { t: "My team's results are inconsistent" },
+                        { t: "I'm not sure my marketing spend is working" }
+                    ] }
+                ]
+            },
+            {
+                title: 'Getting customers',
+                questions: [
+                    { name: 'lead_source', area: 'leads', text: 'Where do most of your new customers come from today?', options: [
+                        { t: "I'm not sure, it changes a lot", p: 0 },
+                        { t: 'Mostly referrals and word of mouth', p: 1 },
+                        { t: 'A steady mix of channels that I can trace', p: 2 }
+                    ] },
+                    { name: 'cost_to_win_customer', area: 'measure', text: 'Do you know what it costs you to win one new customer?', options: [
+                        { t: 'No idea', p: 0 },
+                        { t: "Roughly, but I haven't worked it out", p: 1 },
+                        { t: 'Yes, I track it', p: 2 }
+                    ] }
+                ]
+            },
+            {
+                title: 'How you sell',
+                questions: [
+                    { name: 'sales_process', area: 'sales', text: 'Is your sales process written down (steps, follow-ups, scripts)?', options: [
+                        { t: "No, it's in my head", p: 0 },
+                        { t: 'Partly', p: 1 },
+                        { t: 'Yes, and others follow it', p: 2 }
+                    ] },
+                    { name: 'who_sells', area: 'sales', text: 'Who handles most of your selling today?', options: [
+                        { t: 'Mostly me', p: 0 },
+                        { t: 'Me and a small team share it', p: 1 },
+                        { t: 'A team handles it and I step in only occasionally', p: 2 }
+                    ] }
+                ]
+            },
+            {
+                title: 'Marketing and numbers',
+                questions: [
+                    { name: 'marketing_results', area: 'measure', text: 'How do you know whether your agency, freelancers or ad spend is paying off?', options: [
+                        { t: "I don't really know", p: 0 },
+                        { t: "I get reports, but I can't connect them to revenue", p: 1 },
+                        { t: 'I can connect the results to revenue', p: 2 },
+                        { t: "I don't use outside marketing help", p: null }
+                    ] },
+                    { name: 'review_frequency', area: 'measure', text: 'How often do you review your sales and marketing numbers?', options: [
+                        { t: 'Rarely or never', p: 0 },
+                        { t: 'When something feels off', p: 1 },
+                        { t: 'On a regular schedule, monthly or better', p: 2 }
+                    ] }
+                ]
+            }
+        ];
+
+        const QUIZ_AREAS = {
+            leads: {
+                name: 'Lead flow',
+                tips: {
+                    low: 'Write down where each of your last 10 customers came from. Patterns show up quickly and tell you where to put your effort.',
+                    mid: 'Referrals are valuable but hard to scale. Pick one more channel and track it for 60 days before judging it.',
+                    high: 'You can trace your leads. The next step is finding which channel brings the best customers, not just the most.'
+                }
+            },
+            measure: {
+                name: 'Tracking & results',
+                tips: {
+                    low: 'Pick three numbers to review monthly: leads, customers won and total spend. A simple spreadsheet is enough to start.',
+                    mid: 'Connect your reports to revenue: for each channel, what did it cost and what did it bring in?',
+                    high: 'Keep your regular review going, and check each quarter that the numbers you track still match your goals.'
+                }
+            },
+            sales: {
+                name: 'Sales process',
+                tips: {
+                    low: 'Write down the steps of your last three won deals. That is your first draft of a repeatable process.',
+                    mid: 'Turn your partly written process into a one-page checklist that anyone on the team can follow.',
+                    high: 'Your process is documented. Test whether a new person can actually follow it without you in the room.'
+                }
+            }
+        };
+
+        const quizState = { step: 0, done: false };
+        const QUIZ_LAST = QUIZ_STEPS.length; // index of the final "where to send results" step
+
+        function quizEsc(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function renderQuiz() {
+            const wrap = document.getElementById('quizSteps');
+            if (!wrap) return;
+            let html = '';
+            QUIZ_STEPS.forEach((step, i) => {
+                html += '<div class="quiz-step space-y-6 hidden" data-step="' + i + '">';
+                step.questions.forEach(q => {
+                    html += '<fieldset class="space-y-2"><legend class="text-sm font-bold text-slate-800 mb-2">' + quizEsc(q.text) + '</legend>';
+                    if (q.grid) html += '<div class="grid grid-cols-2 gap-2">';
+                    q.options.forEach(o => {
+                        const p = o.p === null ? 'na' : (o.p === undefined ? '' : o.p);
+                        html += '<label class="block cursor-pointer">' +
+                            '<input type="radio" name="' + q.name + '" value="' + quizEsc(o.t) + '" data-area="' + (q.area || '') + '" data-p="' + p + '" class="peer sr-only">' +
+                            '<span class="block px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-700 transition hover:border-slate-300 peer-checked:border-tealPrimary peer-checked:bg-tealPrimary/5 peer-checked:text-tealPrimary peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-orangeAccent">' + quizEsc(o.t) + '</span>' +
+                            '</label>';
+                    });
+                    if (q.grid) html += '</div>';
+                    html += '</fieldset>';
+                });
+                html += '</div>';
+            });
+            html += '<div class="quiz-step space-y-4 hidden" data-step="' + QUIZ_LAST + '">' +
+                '<p class="text-sm text-slate-600">Last step. Where should we send your results?</p>' +
+                '<div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="quizName">Full name</label>' +
+                '<input id="quizName" type="text" name="name" autocomplete="name" placeholder="Alex Morgan" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary"></div>' +
+                '<div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="quizEmail">Work email</label>' +
+                '<input id="quizEmail" type="email" name="email" autocomplete="email" placeholder="name@company.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary"></div>' +
+                '<div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="quizCompany">Company <span class="font-normal normal-case text-slate-400">(optional)</span></label>' +
+                '<input id="quizCompany" type="text" name="company" autocomplete="organization" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary"></div>' +
+                '<p class="text-xs text-slate-500">We use your details only to follow up on your request. A LaunchScale partner will review your answers and be in touch by email.</p>' +
+                '</div>';
+            wrap.innerHTML = html;
+            showQuizStep(0);
+        }
+
+        function showQuizStep(n) {
+            quizState.step = n;
+            document.querySelectorAll('#quizSteps .quiz-step').forEach(el => {
+                el.classList.toggle('hidden', Number(el.dataset.step) !== n);
+            });
+            const total = QUIZ_LAST + 1;
+            document.getElementById('quizStepLabel').textContent = 'Step ' + (n + 1) + ' of ' + total;
+            document.getElementById('quizStepTitle').textContent = n < QUIZ_LAST ? QUIZ_STEPS[n].title : 'Your results';
+            document.getElementById('quizProgressBar').style.width = ((n + 1) / total * 100) + '%';
+            document.getElementById('quizBack').classList.toggle('hidden', n === 0);
+            document.getElementById('quizNext').textContent = n === QUIZ_LAST ? 'See My Results' : 'Next';
+            document.getElementById('quizHint').classList.add('hidden');
+            document.getElementById('intakeError').classList.add('hidden');
+        }
+
+        function quizStepComplete(n) {
+            const form = document.getElementById('intakeForm');
+            if (n < QUIZ_LAST) {
+                return QUIZ_STEPS[n].questions.every(q => form.querySelector('input[name="' + q.name + '"]:checked'));
+            }
+            const name = document.getElementById('quizName');
+            const email = document.getElementById('quizEmail');
+            return name.value.trim().length > 0 && email.value.trim().length > 0 && email.checkValidity();
+        }
+
+        function showQuizHint(text) {
+            const hint = document.getElementById('quizHint');
+            hint.textContent = text;
+            hint.classList.remove('hidden');
+        }
+
+        function quizBack() {
+            if (quizState.step > 0) showQuizStep(quizState.step - 1);
+        }
+
+        function quizLevel(pct) {
+            return pct < 34 ? 'low' : (pct < 67 ? 'mid' : 'high');
+        }
+
+        function computeQuizResults(form) {
+            const totals = { leads: { p: 0, max: 0 }, measure: { p: 0, max: 0 }, sales: { p: 0, max: 0 } };
+            form.querySelectorAll('input[type="radio"]:checked').forEach(input => {
+                const area = input.dataset.area;
+                const pts = input.dataset.p;
+                if (!area || pts === '' || pts === 'na') return;
+                totals[area].p += Number(pts);
+                totals[area].max += 2;
+            });
+            let sumP = 0, sumMax = 0;
+            const areas = [];
+            Object.keys(totals).forEach(key => {
+                const t = totals[key];
+                if (t.max === 0) return;
+                sumP += t.p; sumMax += t.max;
+                const pct = Math.round(t.p / t.max * 100);
+                areas.push({ key: key, name: QUIZ_AREAS[key].name, pct: pct, level: quizLevel(pct) });
+            });
+            const overall = sumMax ? Math.round(sumP / sumMax * 100) : 0;
+            let label, blurb;
+            if (overall < 34) {
+                label = 'Foundations needed';
+                blurb = "Most of the basics aren't in place yet. That's a common starting point, and the quickest gains usually come from getting a few simple things written down and measured.";
+            } else if (overall < 67) {
+                label = 'Building momentum';
+                blurb = 'You have some solid pieces in place. The biggest gains now usually come from tightening the weaker spots below.';
+            } else {
+                label = 'Ready to scale';
+                blurb = "You have strong foundations. The next step is usually finding what's working best and doing more of it.";
+            }
+            const focus = areas.slice().sort((a, b) => a.pct - b.pct).slice(0, 2);
+            return { overall: overall, label: label, blurb: blurb, areas: areas, focus: focus };
+        }
+
+        function quizAdvance() {
+            if (!quizStepComplete(quizState.step)) {
+                showQuizHint('Please answer each question to continue.');
+                return;
+            }
+            showQuizStep(quizState.step + 1);
+        }
+
         async function handleIntakeSubmit(e) {
             e.preventDefault();
             const form = e.target;
+            if (quizState.step < QUIZ_LAST) {
+                quizAdvance(); // pressing Enter on an earlier step just moves to the next one
+                return;
+            }
+            if (!quizStepComplete(QUIZ_LAST)) {
+                showQuizHint('Please add your name and a valid email so we know where to send your results.');
+                return;
+            }
+            const results = computeQuizResults(form);
+            form.elements.result_label.value = results.label;
+            form.elements.overall_score.value = results.overall + '%';
+            form.elements.area_scores.value = results.areas.map(a => a.name + ': ' + a.pct + '%').join(' | ');
+            form.elements.focus_areas.value = results.focus.map(a => a.name).join('; ');
+            form.elements.subject.value = 'New Growth Intake: ' + results.label + ' (' + results.overall + '%)';
+
             const errorMsg = document.getElementById('intakeError');
-            const button = form.querySelector('button[type="submit"]');
+            const button = document.getElementById('quizNext');
             errorMsg.classList.add('hidden');
+            document.getElementById('quizHint').classList.add('hidden');
             button.disabled = true;
+            button.textContent = 'Sending…';
             const sent = await sendToWeb3Forms(form);
             button.disabled = false;
+            button.textContent = 'See My Results';
             if (sent) {
-                form.reset();
-                form.classList.add('hidden');
-                document.getElementById('intakeSuccess').classList.remove('hidden');
+                showQuizResults(results, form.elements.biggest_bottleneck);
             } else {
                 errorMsg.classList.remove('hidden');
             }
         }
+
+        function showQuizResults(r, bottleneckRadios) {
+            quizState.done = true;
+            const picked = document.querySelector('#intakeForm input[name="biggest_bottleneck"]:checked');
+            const bottleneck = picked ? picked.value : '';
+            const styles = {
+                low: { status: 'Needs attention', text: 'text-orangeAccent', bar: 'bg-orangeAccent' },
+                mid: { status: 'In progress', text: 'text-amber-600', bar: 'bg-amber-400' },
+                high: { status: 'Strong', text: 'text-emerald-600', bar: 'bg-emerald-500' }
+            };
+            let html = '<div class="text-center space-y-2">' +
+                '<div class="text-xs font-bold uppercase tracking-widest text-orangeAccent">Your snapshot</div>' +
+                '<div class="text-5xl font-extrabold text-tealPrimary"><span id="quizOverall">' + r.overall + '</span>%</div>' +
+                '<div class="text-lg font-bold text-slate-900">' + quizEsc(r.label) + '</div>' +
+                '<p class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">' + quizEsc(r.blurb) + '</p></div>';
+            if (bottleneck) {
+                html += '<p class="text-sm text-slate-500 text-center">You told us the biggest thing holding you back is: <em>&ldquo;' + quizEsc(bottleneck) + '&rdquo;</em></p>';
+            }
+            html += '<div class="space-y-4">';
+            r.areas.forEach(a => {
+                const s = styles[a.level];
+                html += '<div><div class="flex justify-between items-baseline text-sm font-semibold text-slate-800"><span>' + quizEsc(a.name) + '</span><span class="text-xs ' + s.text + '">' + s.status + '</span></div>' +
+                    '<div class="h-2.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden"><div class="h-2.5 rounded-full quiz-bar ' + s.bar + '" style="width: 0%" data-bar="' + a.pct + '"></div></div></div>';
+            });
+            html += '</div><div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3"><div class="text-xs font-bold uppercase tracking-widest text-tealPrimary">Where to focus first</div><ul class="space-y-3 text-sm text-slate-700 leading-relaxed">';
+            r.focus.forEach(a => {
+                html += '<li><span class="font-bold text-slate-900">' + quizEsc(a.name) + ':</span> ' + quizEsc(QUIZ_AREAS[a.key].tips[a.level]) + '</li>';
+            });
+            html += '</ul></div>' +
+                '<p class="text-xs text-slate-500 italic">This is a quick self-check based only on your answers. It is not an audit of your real numbers. A full audit looks at your actual accounts and results.</p>' +
+                '<div class="flex flex-col sm:flex-row gap-3">' +
+                '<button type="button" onclick="closeModal(\'intakeModal\'); openModal(\'calendlyModal\');" class="flex-1 py-3.5 text-sm font-bold text-white bg-orangeAccent rounded-xl hover:bg-orangeHover transition shadow-lg">Book a Free 30-Minute Call</button>' +
+                '<button type="button" onclick="closeModal(\'intakeModal\')" class="px-6 py-3.5 text-sm font-semibold text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition">Close</button></div>' +
+                '<p class="text-xs text-slate-500 text-center">Your answers have been sent to our team, and we will follow up by email.</p>';
+
+            const box = document.getElementById('intakeResults');
+            box.innerHTML = html;
+            document.getElementById('intakeForm').classList.add('hidden');
+            box.classList.remove('hidden');
+            document.getElementById('intakeTitle').textContent = 'Your Growth Snapshot';
+            document.getElementById('intakeSubtitle').textContent = 'Based on the answers you just gave.';
+            box.parentElement.scrollTop = 0;
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                box.querySelectorAll('[data-bar]').forEach(b => { b.style.width = b.dataset.bar + '%'; });
+                const num = document.getElementById('quizOverall');
+                if (num && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) animateNumber(num, r.overall, 1000);
+            }));
+        }
+
+        function resetQuiz() {
+            const form = document.getElementById('intakeForm');
+            form.reset();
+            quizState.done = false;
+            document.getElementById('intakeResults').classList.add('hidden');
+            document.getElementById('intakeResults').innerHTML = '';
+            form.classList.remove('hidden');
+            document.getElementById('intakeTitle').textContent = '2-Minute Growth Intake';
+            document.getElementById('intakeSubtitle').textContent = 'Answer 8 quick questions for an instant snapshot of where to focus first.';
+            showQuizStep(0);
+        }
+
+        function animateNumber(el, target, duration) {
+            const start = performance.now();
+            function tick(now) {
+                const t = Math.min(1, (now - start) / duration);
+                el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+                if (t < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        renderQuiz();
 
         async function handleExecutiveSubmit(e) {
             e.preventDefault();
@@ -1012,6 +1428,80 @@
                 ['calendlyModal', 'intakeModal', 'executiveModal', 'newsletterModal', 'articleModal'].forEach(id => closeModal(id));
             }
         });
+    </script>
+
+    <script>
+        // ---- Scroll-in animation, count-up numbers and bar fills (off when the visitor prefers reduced motion) ----
+        (function () {
+            // Deep link from articles: /?intake=1 opens the quiz
+            try {
+                if (new URLSearchParams(window.location.search).get('intake') === '1') openModal('intakeModal');
+            } catch (err) { /* ignore */ }
+
+            if (!document.documentElement.classList.contains('js-anim')) return;
+
+            function countUp(el) {
+                const text = el.textContent.trim();
+                const m = text.match(/^([^\d]*)(\d+(?:\.\d+)?)(.*)$/);
+                if (!m) return;
+                const prefix = m[1], target = parseFloat(m[2]), suffix = m[3];
+                const decimals = (m[2].split('.')[1] || '').length;
+                const duration = 1400, start = performance.now();
+                el.textContent = prefix + (0).toFixed(decimals) + suffix;
+                function tick(now) {
+                    const t = Math.min(1, (now - start) / duration);
+                    const eased = 1 - Math.pow(1 - t, 3);
+                    el.textContent = t < 1 ? prefix + (target * eased).toFixed(decimals) + suffix : text;
+                    if (t < 1) requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+            }
+
+            const targets = new Set();
+            function add(el, index) {
+                if (!el || targets.has(el)) return;
+                el.classList.add('reveal');
+                el.style.setProperty('--reveal-delay', Math.min(index * 90, 450) + 'ms');
+                targets.add(el);
+            }
+
+            // Hero: left column items and the dashboard card appear one after another
+            document.querySelectorAll('main > section:first-of-type [class*="lg:col-span-"]').forEach(col => {
+                Array.from(col.children).forEach((child, i) => add(child, i));
+            });
+            // Other sections: heading blocks, cards in grids, and any other top-level blocks
+            document.querySelectorAll('main > section:not(:first-of-type) > div').forEach(container => {
+                Array.from(container.children).forEach((child, i) => {
+                    if (child.classList.contains('grid')) {
+                        Array.from(child.children).forEach((card, j) => add(card, j));
+                    } else {
+                        add(child, 0);
+                    }
+                });
+            });
+
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const el = entry.target;
+                    io.unobserve(el);
+                    if (el.classList.contains('reveal')) {
+                        el.classList.add('is-visible');
+                        // Hand the element back to its normal hover styles once it has appeared
+                        setTimeout(() => { el.classList.remove('reveal', 'is-visible'); el.style.removeProperty('--reveal-delay'); }, 1500);
+                    }
+                    if (el.hasAttribute('data-countup')) countUp(el);
+                    if (bars.has(el)) bars.get(el).classList.add('is-filled');
+                });
+            }, { threshold: 0.12 });
+
+            // A bar starts at zero width, so we watch its track (the parent) rather than the bar itself
+            const bars = new Map();
+            document.querySelectorAll('.bar-fill').forEach(bar => { bars.set(bar.parentElement, bar); io.observe(bar.parentElement); });
+
+            targets.forEach(el => io.observe(el));
+            document.querySelectorAll('[data-countup]').forEach(el => io.observe(el));
+        })();
     </script>
 </body>
 </html>
