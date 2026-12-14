@@ -211,6 +211,8 @@
                 <form id="subscribeForm" action="https://api.web3forms.com/submit" method="POST" class="mt-5 flex flex-col sm:flex-row gap-3">
                     <input type="hidden" name="access_key" value="c438dc0d-0228-4904-acff-8bbdc79cff8f">
                     <input type="hidden" name="subject" value="New Newsletter Subscriber (article: five-numbers-to-review-every-month)">
+                    <input type="hidden" name="from_name" value="LaunchScale Website: Newsletter signup">
+                    <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Leave this field empty<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
                     <input type="checkbox" name="botcheck" style="display: none;">
                     <input type="email" name="email" required placeholder="Your work email" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary">
                     <button type="submit" class="px-6 py-3 text-sm font-bold text-white bg-orangeAccent rounded-xl shadow-md hover:bg-orangeHover transition-all shrink-0">Subscribe Free</button>
@@ -266,6 +268,17 @@
         })();
 
         // Newsletter signup
+        var PAGE_LOADED_AT = Date.now();
+        // Quiet checks that catch most form-filling bots without bothering real visitors
+        function looksLikeSpam(form) {
+            var trap = form.querySelector('input[name="company_website"]');
+            if (trap && trap.value.trim() !== '') return true;
+            var box = form.querySelector('input[name="botcheck"]');
+            if (box && box.checked) return true;
+            if (Date.now() - PAGE_LOADED_AT < 2000) return true;
+            return false;
+        }
+
         document.getElementById('subscribeForm').addEventListener('submit', async function (e) {
             e.preventDefault();
             var form = e.target;
@@ -273,11 +286,17 @@
             var button = form.querySelector('button[type="submit"]');
             button.disabled = true;
             var ok = false;
-            try {
-                var res = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) });
-                var data = await res.json();
-                ok = res.ok && data.success === true;
-            } catch (err) { ok = false; }
+            if (looksLikeSpam(form)) {
+                ok = true; // pretend it worked so the bot learns nothing; nothing is sent
+            } else {
+                try {
+                    var payload = new FormData(form);
+                    payload.delete('company_website');
+                    var res = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Accept': 'application/json' }, body: payload });
+                    var data = await res.json();
+                    ok = res.ok && data.success === true;
+                } catch (err) { ok = false; }
+            }
             button.disabled = false;
             msg.classList.remove('hidden', 'text-emerald-600', 'text-red-600');
             if (ok) {
