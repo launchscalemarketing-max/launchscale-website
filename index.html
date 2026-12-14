@@ -1568,7 +1568,7 @@
         function animateNumber(el, target, duration) {
             const start = performance.now();
             function tick(now) {
-                const t = Math.min(1, (now - start) / duration);
+                const t = Math.max(0, Math.min(1, (now - start) / duration));
                 el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
                 if (t < 1) requestAnimationFrame(tick);
             }
@@ -1637,7 +1637,7 @@
                 const duration = 1400, start = performance.now();
                 el.textContent = prefix + (0).toFixed(decimals) + suffix;
                 function tick(now) {
-                    const t = Math.min(1, (now - start) / duration);
+                    const t = Math.max(0, Math.min(1, (now - start) / duration));
                     const eased = 1 - Math.pow(1 - t, 3);
                     el.textContent = t < 1 ? prefix + (target * eased).toFixed(decimals) + suffix : text;
                     if (t < 1) requestAnimationFrame(tick);
