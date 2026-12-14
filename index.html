@@ -133,11 +133,30 @@
         .bar-fill { transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: 250ms; }
         .js-anim .bar-fill:not(.is-filled) { width: 0 !important; }
         .quiz-bar { transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+        /* How the audit works: progress through the four weeks */
+        .tl-track { position: relative; height: 6px; border-radius: 9999px; background: #E2E8F0; }
+        .tl-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 9999px; background: linear-gradient(90deg, #0E525E, #186F7E 60%, #F17022); }
+        .tl-head { position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 9999px; background: #F17022; box-shadow: 0 0 0 4px rgba(241, 112, 34, 0.2); }
+        .tl-week { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; color: #0E525E; }
+        .tl-dot { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 9999px; background: #0E525E; color: #fff; transition: background-color 0.35s ease, transform 0.35s ease; }
+        .tl-dot svg { width: 12px; height: 12px; }
+        .tl-step { transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.4s ease, border-color 0.4s ease; }
+        .tl-step.is-current { border-color: #F17022; box-shadow: 0 0 0 1px #F17022, 0 10px 25px -10px rgba(241, 112, 34, 0.35); }
+        .tl-step.is-current .tl-badge { background: #F17022; }
+        .js-anim .tl-fill { width: 0; transition: width 0.75s cubic-bezier(0.65, 0, 0.35, 1); }
+        .js-anim .tl-head { opacity: 0; transition: opacity 0.3s ease; }
+        .js-anim .audit-timeline.is-running .tl-head { opacity: 1; }
+        .js-anim .tl-week { color: #94A3B8; transition: color 0.35s ease; }
+        .js-anim .tl-week .tl-dot { background: #E2E8F0; color: transparent; }
+        .js-anim .tl-week.is-on { color: #0E525E; }
+        .js-anim .tl-week.is-on .tl-dot { background: #0E525E; color: #fff; transform: scale(1.08); }
+        .js-anim .tl-step { opacity: 0.45; transform: translateY(10px); }
+        .js-anim .tl-step.is-on { opacity: 1; transform: none; }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto !important; }
             .animate-pulse, .problem-more, .audit-item::after, .ai-enter { animation: none !important; }
             .ai-enter { opacity: 1 !important; }
-            .bar-fill, .quiz-bar { transition: none !important; }
+            .bar-fill, .quiz-bar, .tl-fill, .tl-step, .tl-dot { transition: none !important; }
         }
     </style>
 </head>
@@ -218,7 +237,7 @@
                     <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-tealPrimary/10 border border-tealPrimary/20 text-tealPrimary text-xs sm:text-sm font-semibold">
                             <span class="w-2 h-2 rounded-full bg-orangeAccent animate-pulse"></span>
-                            Consulting, marketing and sales help for small and mid-sized businesses
+                            Marketing and sales consulting for small and mid-sized businesses
                         </div>
 
                         <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-tealPrimary leading-tight tracking-tight">
@@ -407,26 +426,55 @@
 
                 <div class="mt-16 text-center max-w-3xl mx-auto space-y-4">
                     <h3 class="text-2xl sm:text-3xl font-extrabold text-tealPrimary text-balance">Consulting, marketing, sales, or both</h3>
-                    <p class="text-slate-600 text-base sm:text-lg">You pick the kind of help you want. Some owners want advice and a clear plan they can run with. Others want our team working on their marketing, their sales, or both.</p>
+                    <p class="text-slate-600 text-base sm:text-lg">You pick what we look at and advise on. Most businesses need help with one side more than the other. If you're not sure which, choose Both and we'll work it out together.</p>
                 </div>
 
-                <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-                    <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                        <div class="inline-block px-3 py-1 rounded-full bg-tealPrimary text-white text-xs font-bold">Consulting</div>
-                        <p class="text-slate-700 leading-relaxed">Straight advice on where your business stands, what to fix first and what to stop paying for, with a plan you or your people can carry out.</p>
-                    </div>
-                    <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                        <div class="inline-block px-3 py-1 rounded-full bg-tealPrimary text-white text-xs font-bold">Marketing</div>
-                        <p class="text-slate-700 leading-relaxed">Whether your ads, agency, website and listings are bringing in enough of the right leads, and what each one costs you.</p>
-                    </div>
-                    <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                        <div class="inline-block px-3 py-1 rounded-full bg-tealPrimary text-white text-xs font-bold">Sales</div>
-                        <p class="text-slate-700 leading-relaxed">What happens to a lead once it comes in, from the first call or email to a signed deal, and where good leads are being lost.</p>
-                    </div>
-                    <div class="bg-white p-8 rounded-2xl border border-orangeAccent ring-1 ring-orangeAccent shadow-md space-y-3">
-                        <div class="inline-block px-3 py-1 rounded-full bg-orangeAccent text-white text-xs font-bold">Both</div>
-                        <p class="text-slate-700 leading-relaxed">The whole path from someone first hearing about you to paying you, so marketing and sales stop blaming each other.</p>
-                    </div>
+                <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                    <details class="problem-card service-card group bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:-translate-y-1 open:shadow-lg transition-all duration-300">
+                        <summary class="cursor-pointer list-none flex flex-col gap-3">
+                            <div class="inline-block self-start px-3 py-1 rounded-full bg-tealPrimary text-white text-xs font-bold">Marketing</div>
+                            <p class="text-slate-700 leading-relaxed">Whether your ads, agency, website and listings are bringing in enough of the right leads, and what each one costs you.</p>
+                            <span class="mt-auto pt-2 inline-flex items-center gap-2 self-start text-sm font-bold text-orangeAccent"><span class="group-open:hidden">See what's included</span><span class="hidden group-open:inline">Show less</span><span class="text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span></span>
+                        </summary>
+                        <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
+                            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+                                <li class="flex items-start gap-2.5"><svg class="w-4 h-4 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg><span>A check of your ads, agency or freelancers, website and listings against the leads they bring in</span></li>
+                                <li class="flex items-start gap-2.5"><svg class="w-4 h-4 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg><span>Clear advice on where to spend more, where to spend less and what to stop</span></li>
+                                <li class="flex items-start gap-2.5"><svg class="w-4 h-4 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg><span>If you want it, we manage your agency or freelancers and check their work every month</span></li>
+                            </ul>
+                            <button type="button" onclick="openModal('calendlyModal', 'service-marketing')" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold text-white bg-tealPrimary rounded-lg hover:bg-orangeAccent transition-colors">Book a free assessment<span aria-hidden="true">&rarr;</span></button>
+                        </div>
+                    </details>
+                    <details class="problem-card service-card group bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:-translate-y-1 open:shadow-lg transition-all duration-300">
+                        <summary class="cursor-pointer list-none flex flex-col gap-3">
+                            <div class="inline-block self-start px-3 py-1 rounded-full bg-tealPrimary text-white text-xs font-bold">Sales</div>
+                            <p class="text-slate-700 leading-relaxed">What happens to a lead once it comes in, from the first call or email to a signed deal, and where good leads are being lost.</p>
+                            <span class="mt-auto pt-2 inline-flex items-center gap-2 self-start text-sm font-bold text-orangeAccent"><span class="group-open:hidden">See what's included</span><span class="hidden group-open:inline">Show less</span><span class="text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span></span>
+                        </summary>
+                        <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
+                            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+                                <li class="flex items-start gap-2.5"><svg class="w-4 h-4 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg><span>A look at how leads are handled, from the first call or email to a signed deal</span></li>
+                                <li class="flex items-start gap-2.5"><svg class="w-4 h-4 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg><span>A simple follow-up process so good leads stop slipping through</span></li>
+                                <li class="flex items-start gap-2.5"><svg class="w-4 h-4 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg><span>Coaching for whoever does the selling, and help taking some of it off your plate</span></li>
+                            </ul>
+                            <button type="button" onclick="openModal('calendlyModal', 'service-sales')" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold text-white bg-tealPrimary rounded-lg hover:bg-orangeAccent transition-colors">Book a free assessment<span aria-hidden="true">&rarr;</span></button>
+                        </div>
+                    </details>
+                    <details class="problem-card service-card group bg-white p-8 rounded-2xl border border-orangeAccent ring-1 ring-orangeAccent shadow-md hover:shadow-lg hover:-translate-y-1 open:shadow-lg transition-all duration-300">
+                        <summary class="cursor-pointer list-none flex flex-col gap-3">
+                            <div class="inline-block self-start px-3 py-1 rounded-full bg-orangeAccent text-white text-xs font-bold">Both</div>
+                            <p class="text-slate-700 leading-relaxed">The whole path from someone first hearing about you to paying you, so marketing and sales stop blaming each other.</p>
+                            <span class="mt-auto pt-2 inline-flex items-center gap-2 self-start text-sm font-bold text-orangeAccent"><span class="group-open:hidden">See what's included</span><span class="hidden group-open:inline">Show less</span><span class="text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span></span>
+                        </summary>
+                        <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
+                            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+                                <li class="flex items-start gap-2.5"><svg class="w-4 h-4 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg><span>Everything in Marketing and Sales, looked at as one path</span></li>
+                                <li class="flex items-start gap-2.5"><svg class="w-4 h-4 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg><span>One clear view from the first time someone hears about you to the day they pay you</span></li>
+                                <li class="flex items-start gap-2.5"><svg class="w-4 h-4 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg><span>One team keeping your marketing and sales working toward the same goal</span></li>
+                            </ul>
+                            <button type="button" onclick="openModal('calendlyModal', 'service-both')" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold text-white bg-tealPrimary rounded-lg hover:bg-orangeAccent transition-colors">Book a free assessment<span aria-hidden="true">&rarr;</span></button>
+                        </div>
+                    </details>
                 </div>
             </div>
         </section>
@@ -436,25 +484,35 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-3xl mx-auto space-y-4">
                     <h2 class="text-xs font-bold uppercase tracking-widest text-orangeAccent">How the audit works</h2>
-                    <p class="text-3xl sm:text-4xl font-extrabold text-tealPrimary text-balance">30 days, in three steps</p>
-                    <p class="text-slate-600 text-base sm:text-lg">The audit takes 30 days and covers your marketing, your sales, or both, whichever you choose. You keep working with whoever you use now while we look under the hood.</p>
+                    <p class="text-3xl sm:text-4xl font-extrabold text-tealPrimary text-balance">About 30 days, start to finish</p>
+                    <p class="text-slate-600 text-base sm:text-lg text-pretty">Every business is different, so the exact timing moves around a little. This is roughly how the month goes, whether we look at your marketing, your sales, or both. You keep working with whoever you use now while we look under the hood.</p>
                 </div>
 
-                <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div class="bg-bgLight p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                        <div class="inline-block px-3 py-1 rounded-full bg-tealPrimary text-white text-xs font-bold">Week 1</div>
-                        <h3 class="text-xl font-bold text-tealPrimary">We gather everything.</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">We get read access to your ads, website numbers, agency reports, and wherever you track leads and sales, even if that's a spreadsheet. You won't need to prepare anything special.</p>
+                <div class="audit-timeline mt-14 max-w-5xl mx-auto">
+                    <div class="tl-track" aria-hidden="true"><div class="tl-fill"><span class="tl-head"></span></div></div>
+                    <div class="mt-3 grid grid-cols-4 text-center">
+                        <div class="tl-week" data-week="1"><span class="tl-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span><span>Week 1</span></div>
+                        <div class="tl-week" data-week="2"><span class="tl-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span><span>Week 2</span></div>
+                        <div class="tl-week" data-week="3"><span class="tl-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span><span>Week 3</span></div>
+                        <div class="tl-week" data-week="4"><span class="tl-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span><span>Week 4</span></div>
                     </div>
-                    <div class="bg-bgLight p-8 rounded-2xl border border-orangeAccent ring-1 ring-orangeAccent shadow-md space-y-4">
-                        <div class="inline-block px-3 py-1 rounded-full bg-orangeAccent text-white text-xs font-bold">Weeks 2 and 3</div>
+                </div>
+
+                <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="tl-step bg-bgLight p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4" data-from="1" data-to="1">
+                        <div class="tl-badge inline-block px-3 py-1 rounded-full bg-tealPrimary text-white text-xs font-bold">Week 1</div>
+                        <h3 class="text-xl font-bold text-tealPrimary">We learn how you win customers.</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">We talk through how customers find you today and get read access to wherever your numbers live, like your ads, website stats, agency reports or a simple spreadsheet. You won't need to prepare anything special.</p>
+                    </div>
+                    <div class="tl-step bg-bgLight p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4" data-from="2" data-to="3">
+                        <div class="tl-badge inline-block px-3 py-1 rounded-full bg-tealPrimary text-white text-xs font-bold">Weeks 2 and 3</div>
                         <h3 class="text-xl font-bold text-tealPrimary">We follow the money.</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">We match what you spend to the leads and sales it brings in, follow what happens to leads after they arrive, and check whether the work you're paying for is actually being done.</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">We put what you spend next to the leads and sales it brings in, look at what happens to leads after they arrive, and check that the work you pay for is getting done. Where we dig deepest depends on what we find.</p>
                     </div>
-                    <div class="bg-bgLight p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                        <div class="inline-block px-3 py-1 rounded-full bg-tealPrimary text-white text-xs font-bold">Week 4</div>
+                    <div class="tl-step bg-bgLight p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4" data-from="4" data-to="4">
+                        <div class="tl-badge inline-block px-3 py-1 rounded-full bg-tealPrimary text-white text-xs font-bold">Week 4</div>
                         <h3 class="text-xl font-bold text-tealPrimary">We walk you through it.</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">You get a plain report and a simple dashboard you can check yourself each month, plus a short list of what to keep, fix or stop.</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">You get a plain report, a simple dashboard you can check yourself each month, and a short list of what to keep, fix or stop.</p>
                     </div>
                 </div>
 
@@ -526,8 +584,8 @@
         <section id="faq" class="py-20 bg-bgLight">
             <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center space-y-4">
-                    <h2 class="text-xs font-bold uppercase tracking-widest text-orangeAccent">Questions</h2>
-                    <p class="text-3xl sm:text-4xl font-extrabold text-tealPrimary text-balance">Common questions</p>
+                    <h2 class="text-xs font-bold uppercase tracking-widest text-orangeAccent">Before you book</h2>
+                    <p class="text-3xl sm:text-4xl font-extrabold text-tealPrimary text-balance">FAQ</p>
                 </div>
                 <div class="mt-10 space-y-4">
                     <details class="group bg-white rounded-2xl border border-slate-200 p-6">
@@ -548,7 +606,23 @@
                     </details>
                     <details class="group bg-white rounded-2xl border border-slate-200 p-6">
                         <summary class="cursor-pointer font-bold text-slate-900 list-none flex justify-between items-center gap-4">How much of my time does it take?<span class="text-orangeAccent group-open:rotate-45 transition-transform text-2xl leading-none">+</span></summary>
-                        <p class="mt-3 text-slate-600 leading-relaxed">About an hour at the start and an hour at the end, plus a few quick questions by email in between.</p>
+                        <p class="mt-3 text-slate-600 leading-relaxed">It depends on your business, but we keep it light. We need you most at the start, to learn how things work, and at the end, to walk you through what we found. In between, our team does the digging and only checks in when we need something from you.</p>
+                    </details>
+                    <details class="group bg-white rounded-2xl border border-slate-200 p-6">
+                        <summary class="cursor-pointer font-bold text-slate-900 list-none flex justify-between items-center gap-4">What happens on the free 30-minute assessment?<span class="text-orangeAccent group-open:rotate-45 transition-transform text-2xl leading-none">+</span></summary>
+                        <p class="mt-3 text-slate-600 leading-relaxed">We talk about your business, how you win customers today and what's bothering you most. Then we tell you plainly whether the audit is a good fit and what it would cover. If it isn't the right fit, we'll say so.</p>
+                    </details>
+                    <details class="group bg-white rounded-2xl border border-slate-200 p-6">
+                        <summary class="cursor-pointer font-bold text-slate-900 list-none flex justify-between items-center gap-4">What if my numbers are a mess or spread out in different places?<span class="text-orangeAccent group-open:rotate-45 transition-transform text-2xl leading-none">+</span></summary>
+                        <p class="mt-3 text-slate-600 leading-relaxed">That's normal, and it's no reason to wait. We work with what you have, whether that's a proper system, a spreadsheet or a pile of invoices, and help you set up something simple you can keep using.</p>
+                    </details>
+                    <details class="group bg-white rounded-2xl border border-slate-200 p-6">
+                        <summary class="cursor-pointer font-bold text-slate-900 list-none flex justify-between items-center gap-4">Will you show me the numbers, or just give me your opinion?<span class="text-orangeAccent group-open:rotate-45 transition-transform text-2xl leading-none">+</span></summary>
+                        <p class="mt-3 text-slate-600 leading-relaxed">You see the numbers. Everything we tell you comes with where it came from, so you can check it yourself and share it with your team.</p>
+                    </details>
+                    <details class="group bg-white rounded-2xl border border-slate-200 p-6">
+                        <summary class="cursor-pointer font-bold text-slate-900 list-none flex justify-between items-center gap-4">Do I have to keep working with you after the audit?<span class="text-orangeAccent group-open:rotate-45 transition-transform text-2xl leading-none">+</span></summary>
+                        <p class="mt-3 text-slate-600 leading-relaxed">No. The audit stands on its own, and what you learn is yours to keep. If you'd like help afterward, we can talk about it then.</p>
                     </details>
                 </div>
             </div>
@@ -933,7 +1007,7 @@
                 document.body.style.overflow = 'hidden';
             }
             if (modalId === 'calendlyModal') {
-                // Remember which problem box (1 to 6) the visitor booked from, if any.
+                // Remember which box (a problem box or Marketing / Sales / Both) the visitor booked from, if any.
                 bookingState.source = source || null;
                 showBooking();
             }
@@ -953,7 +1027,7 @@
         const BOOKING_URL = 'https://calendly.com/launchscalemarketing/30min';
         const bookingState = { prefill: null, shownKey: null, script: null, source: null };
 
-        // Tells Calendly which problem box the visitor booked from. It shows as
+        // Tells Calendly which box the visitor booked from (a problem box or Marketing / Sales / Both). It shows as
         // "UTM content" when you open the booking in Calendly. Any tracking tags already
         // in the page address (for example from an ad) are kept.
         function bookingUtm() {
@@ -964,7 +1038,7 @@
             if (bookingState.source) {
                 utm.utmContent = bookingState.source;
                 if (!utm.utmSource) utm.utmSource = 'website';
-                if (!utm.utmMedium) utm.utmMedium = 'problem-box';
+                if (!utm.utmMedium) utm.utmMedium = bookingState.source.indexOf('service-') === 0 ? 'service-box' : 'problem-box';
             }
             return Object.keys(utm).length ? utm : null;
         }
@@ -1585,6 +1659,38 @@
             }, { threshold: 0.35 });
             io.observe(card);
         })();
+    </script>
+<script>
+    // How the audit works: a progress line moves through weeks 1 to 4 when the section scrolls into view,
+    // lighting up each step as it is reached. Without motion, everything simply shows at once.
+    (function () {
+        var tl = document.querySelector('.audit-timeline');
+        if (!tl || !document.documentElement.classList.contains('js-anim')) return;
+        var fill = tl.querySelector('.tl-fill');
+        var weeks = Array.prototype.slice.call(tl.querySelectorAll('.tl-week'));
+        var steps = Array.prototype.slice.call(document.querySelectorAll('#method .tl-step'));
+        var started = false;
+        function show(week) {
+            fill.style.width = (week < 4 ? (week - 0.5) / 4 * 100 : 100) + '%';
+            weeks.forEach(function (w) { w.classList.toggle('is-on', +w.getAttribute('data-week') <= week); });
+            steps.forEach(function (st) {
+                var from = +st.getAttribute('data-from'), to = +st.getAttribute('data-to');
+                st.classList.toggle('is-on', week >= from);
+                st.classList.toggle('is-current', week >= from && week <= to);
+            });
+        }
+        function run() {
+            if (started) return;
+            started = true;
+            tl.classList.add('is-running');
+            [1, 2, 3, 4].forEach(function (w, i) { setTimeout(function () { show(w); }, 250 + i * 850); });
+            setTimeout(function () { tl.classList.remove('is-running'); }, 250 + 4 * 850);
+        }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) { if (e.isIntersecting) { run(); io.disconnect(); } });
+        }, { threshold: 0.5 });
+        io.observe(tl);
+    })();
     </script>
 <script>
     // Keep the closed problem cards in each row the same height
