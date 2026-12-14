@@ -16,7 +16,7 @@
     var INBOX = 'mike@launchscale.ca';
     // Formspree form ID (the letters after formspree.io/f/). When filled in, every form sends
     // through Formspree first, and through FormSubmit only if Formspree can't take it.
-    var FORMSPREE_ID = '';
+    var FORMSPREE_ID = 'myejwbwy';
     var STORE_KEY = 'ls_visit_v1';
     var TRACKED_TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'msclkid'];
     var SECTION_NAMES = {
