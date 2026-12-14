@@ -197,6 +197,7 @@
         var tags = visitFields();
         Object.keys(tags).forEach(function (k) { if (!(k in body)) body[k] = tags[k]; });
         var lastMessage = '';
+        window.LSForms.lastDebug = '';
         if (FORMSPREE_ID) {
             for (var tryNo = 0; tryNo < 2; tryNo++) {
                 try {
@@ -207,6 +208,7 @@
                     });
                     var fsJson = {};
                     try { fsJson = await fsRes.json(); } catch (e) { fsJson = {}; }
+                    window.LSForms.lastDebug = 'Formspree replied ' + fsRes.status + ': ' + clean(JSON.stringify(fsJson), 300);
                     if (fsRes.ok && fsJson.ok !== false) return { ok: true };
                     lastMessage = clean((fsJson.errors && fsJson.errors[0] && fsJson.errors[0].message) || fsJson.error || ('Formspree HTTP ' + fsRes.status), 300);
                 } catch (err) {
