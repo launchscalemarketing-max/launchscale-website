@@ -160,7 +160,7 @@
                 </a>
 
                 <!-- Desktop Nav Links -->
-                <nav class="hidden lg:flex items-center gap-8">
+                <nav class="hidden xl:flex items-center gap-8">
                     <a href="#services" class="text-sm font-medium text-slate-700 hover:text-orangeAccent transition-colors">What we do</a>
                     <a href="#method" class="text-sm font-medium text-slate-700 hover:text-orangeAccent transition-colors">How it works</a>
                     <a href="#about" class="text-sm font-medium text-slate-700 hover:text-orangeAccent transition-colors">About</a>
@@ -171,16 +171,16 @@
 
                 <!-- Action CTAs -->
                 <div class="hidden sm:flex items-center gap-3">
-                    <button onclick="openModal('intakeModal')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-tealPrimary border border-tealPrimary/30 rounded-xl hover:bg-tealPrimary hover:text-white transition-all duration-200">
+                    <button onclick="openModal('intakeModal')" class="whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold text-tealPrimary border border-tealPrimary/30 rounded-xl hover:bg-tealPrimary hover:text-white transition-all duration-200">
                         2-Minute Audit
                     </button>
-                    <button onclick="openModal('calendlyModal')" class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-orangeAccent rounded-xl shadow-md hover:bg-orangeHover hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5">
+                    <button onclick="openModal('calendlyModal')" class="whitespace-nowrap px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-orangeAccent rounded-xl shadow-md hover:bg-orangeHover hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5">
                         Book a Free Assessment
                     </button>
                 </div>
 
                 <!-- Mobile Hamburger Button -->
-                <div class="flex lg:hidden">
+                <div class="flex xl:hidden">
                     <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Open or close the menu" class="p-2 rounded-lg text-slate-600 hover:text-tealPrimary hover:bg-slate-100 focus:outline-none">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path id="menuIcon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
@@ -191,7 +191,7 @@
         </div>
 
         <!-- Mobile Dropdown Menu -->
-        <div id="mobileMenu" class="hidden lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-3 shadow-xl">
+        <div id="mobileMenu" class="hidden xl:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-3 shadow-xl">
             <a href="#services" onclick="toggleMobileMenu()" class="block py-2 text-base font-medium text-slate-700 hover:text-orangeAccent">What we do</a>
             <a href="#method" onclick="toggleMobileMenu()" class="block py-2 text-base font-medium text-slate-700 hover:text-orangeAccent">How it works</a>
             <a href="#about" onclick="toggleMobileMenu()" class="block py-2 text-base font-medium text-slate-700 hover:text-orangeAccent">About</a>
