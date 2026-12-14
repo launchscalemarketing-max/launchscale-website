@@ -2,8 +2,8 @@
  * LaunchScale form emails
  *
  * Every form on the site (the 2-minute audit, the contact form, the newsletter sign-ups
- * and the article sign-ups) sends its answers to the LaunchScale inbox through FormSubmit,
- * a free service. This file adds a short "what they did on the site" summary to each email:
+ * and the article sign-ups) sends its answers to the LaunchScale inbox through a free form
+ * service (Formspree when FORMSPREE_ID is set, otherwise FormSubmit). This file adds a short "what they did on the site" summary to each email:
  * how the visitor found the site, any ad or campaign tags, the pages they looked at,
  * the boxes and FAQ questions they opened, and the buttons they clicked.
  *
@@ -14,6 +14,9 @@
     'use strict';
 
     var INBOX = 'mike@launchscale.ca';
+    // Formspree form ID (the letters after formspree.io/f/). When filled in, every form sends
+    // through Formspree first, and through FormSubmit only if Formspree can't take it.
+    var FORMSPREE_ID = '';
     var STORE_KEY = 'ls_visit_v1';
     var TRACKED_TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'msclkid'];
     var SECTION_NAMES = {
@@ -193,9 +196,27 @@
         Object.keys(fields).forEach(function (k) { if (fields[k] !== undefined && fields[k] !== null && fields[k] !== '') body[k] = String(fields[k]); });
         var tags = visitFields();
         Object.keys(tags).forEach(function (k) { if (!(k in body)) body[k] = tags[k]; });
+        var lastMessage = '';
+        if (FORMSPREE_ID) {
+            for (var tryNo = 0; tryNo < 2; tryNo++) {
+                try {
+                    var fsRes = await fetch('https://formspree.io/f/' + FORMSPREE_ID, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                    var fsJson = {};
+                    try { fsJson = await fsRes.json(); } catch (e) { fsJson = {}; }
+                    if (fsRes.ok && fsJson.ok !== false) return { ok: true };
+                    lastMessage = clean((fsJson.errors && fsJson.errors[0] && fsJson.errors[0].message) || fsJson.error || ('Formspree HTTP ' + fsRes.status), 300);
+                } catch (err) {
+                    lastMessage = clean(err && err.message, 300);
+                }
+                if (tryNo === 0) await wait(1500);
+            }
+        }
         body._captcha = 'false';
         body._template = 'table';
-        var lastMessage = '';
         for (var attempt = 0; attempt < 2; attempt++) {
             try {
                 var response = await fetch('https://formsubmit.co/ajax/' + INBOX, {
