@@ -1286,10 +1286,10 @@
             };
             const src = bookingState.source;
             window.LSForms.send({
-                _subject: 'New free assessment booked' + (prefill.name ? ' by ' + prefill.name : '') + (src ? ' from ' + (boxNames[src] || src).split(':')[0] : ''),
+                _subject: 'New assessment booked' + (prefill.name ? ' by ' + prefill.name : '') + (src ? ' from ' + (boxNames[src] || src).split(':')[0] : ''),
                 _replyto: prefill.email,
-                'What happened': 'Someone booked a free 30-minute assessment on the website',
-                'Booked from': src ? (boxNames[src] || src) : (prefill.email ? 'The results screen of the 2-minute audit' : 'A "Book a free assessment" button (see buttons below)'),
+                'What happened': 'Someone booked a 30-minute assessment through the website',
+                'Booked from': src ? (boxNames[src] || src) : (prefill.email ? 'The results screen of the 2-minute audit' : 'A Book an assessment button on the website'),
                 'Name (if they took the audit first)': prefill.name || 'Not known yet',
                 'Email (if they took the audit first)': prefill.email || 'Not known yet',
                 'Their name, email and meeting time': 'In the booking email Calendly sends you'
@@ -1662,7 +1662,7 @@
                 'Where to focus first': results.focus.map(a => a.name).join(', '),
                 'Area scores': results.areas.map(a => a.name + ' ' + a.pct + ' out of 100').join(' | '),
                 'Their answers': answers.join(' | '),
-                'How to respond': 'Hit Reply to email them directly, or send them the booking link for a free 30-minute assessment.'
+                'How to respond': 'Hit Reply to email them directly.'
             };
         }
 

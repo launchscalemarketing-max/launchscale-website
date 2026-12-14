@@ -1,42 +1,11 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Form test</title></head>
-<body style="font-family:sans-serif;padding:20px">
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Form test</title></head><body style="font-family:sans-serif;padding:20px">
 <h1>Form test (preview only)</h1>
-<button id="b4" onclick="go2('A')">Test A: newsletter email with audit subject</button><br><br>
-<button id="b5" onclick="go2('B')">Test B: newsletter email with long reply note</button><br><br>
-<button id="b6" onclick="go2('C')">Test C: newsletter email with name and score</button>
+<button id="b7" onclick="go3()">Test D: booking email shape</button>
 <pre id="out"></pre>
 <script src="/form-tracking.js"></script>
 <script>
-async function go(n) {
-  var f = {
-    _subject: 'New 2-minute audit from Test ' + n,
-    email: 'test.visitor' + n + '@launchscale.ca',
-    'What happened': 'Test ' + n + ' finished the 2-minute audit on your website',
-    'Name': 'Test ' + n,
-    'Company': 'Preview check',
-    'Their score': '42 out of 100 (Building momentum)'
-  };
-  if (n >= 2) {
-    f['Holding them back'] = 'Not enough good leads are coming in | Deals take too long to close';
-    f['Where to focus first'] = 'Sales process, Lead flow';
-    f['Area scores'] = 'Lead flow 50 out of 100 | Tracking and results 50 out of 100 | Sales process 25 out of 100';
-  }
-  if (n >= 3) {
-    f['Their answers'] = 'Roughly how much revenue does your business bring in each year? 1M to 5M | Where do most of your new customers come from today? Mostly referrals and word of mouth | Do you know what it costs you to win one new customer? Roughly, but I have not worked it out';
-  }
-  f['How to respond'] = 'Hit Reply to email them directly, or send them the booking link for a free 30-minute assessment.';
-  var r = await window.LSForms.send(f);
-  document.getElementById('out').textContent += 'Test ' + n + ': ' + JSON.stringify(r) + ' ' + (window.LSForms.lastDebug || '') + '\n';
+async function go3(){
+  var r = await LSForms.send({ _subject: 'New assessment booked from Box 02', _replyto: 'test.d@launchscale.ca', 'What happened': 'Someone booked a 30-minute assessment through the website', 'Booked from': 'Box 02: leads do not turn into customers', 'Name (if they took the audit first)': 'Not known yet', 'Email (if they took the audit first)': 'test.d@launchscale.ca', 'Their name, email and meeting time': 'In the booking email Calendly sends you' });
+  document.getElementById('out').textContent += 'Test D: ' + JSON.stringify(r) + ' ' + (LSForms.lastDebug||'') + '\n';
 }
-async function go2(k) {
-  var em = 'test.' + k.toLowerCase() + '@launchscale.ca';
-  var f = { _subject: 'New newsletter sign-up: ' + em, _replyto: em, 'What happened': 'Someone signed up for The Revenue Operator newsletter', 'Email': em, 'Sign-up box they used': 'Test ' + k, 'How to respond': 'Hit Reply to email them directly.' };
-  if (k === 'A') f._subject = 'New 2-minute audit from Test A';
-  if (k === 'B') f['How to respond'] = 'Hit Reply to email them directly, or send them the booking link for a free 30-minute assessment.';
-  if (k === 'C') { f['Name'] = 'Test C'; f['Company'] = 'Preview check'; f['Their score'] = '42 out of 100 (Building momentum)'; }
-  var r = await window.LSForms.send(f);
-  document.getElementById('out').textContent += 'Test ' + k + ': ' + JSON.stringify(r) + ' ' + (window.LSForms.lastDebug || '') + '\n';
-}
-</script>
-</body></html>
+</script></body></html>
