@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Form test</title></head>
 <body style="font-family:sans-serif;padding:20px">
 <h1>Form test (preview only)</h1>
-<button id="b1" onclick="go(1)">Send test 1: name and score only</button><br><br>
-<button id="b2" onclick="go(2)">Send test 2: plus blockers and focus</button><br><br>
-<button id="b3" onclick="go(3)">Send test 3: plus all answers</button>
+<button id="b4" onclick="go2('A')">Test A: newsletter email with audit subject</button><br><br>
+<button id="b5" onclick="go2('B')">Test B: newsletter email with long reply note</button><br><br>
+<button id="b6" onclick="go2('C')">Test C: newsletter email with name and score</button>
 <pre id="out"></pre>
 <script src="/form-tracking.js"></script>
 <script>
@@ -28,6 +28,15 @@ async function go(n) {
   f['How to respond'] = 'Hit Reply to email them directly, or send them the booking link for a free 30-minute assessment.';
   var r = await window.LSForms.send(f);
   document.getElementById('out').textContent += 'Test ' + n + ': ' + JSON.stringify(r) + ' ' + (window.LSForms.lastDebug || '') + '\n';
+}
+async function go2(k) {
+  var em = 'test.' + k.toLowerCase() + '@launchscale.ca';
+  var f = { _subject: 'New newsletter sign-up: ' + em, _replyto: em, 'What happened': 'Someone signed up for The Revenue Operator newsletter', 'Email': em, 'Sign-up box they used': 'Test ' + k, 'How to respond': 'Hit Reply to email them directly.' };
+  if (k === 'A') f._subject = 'New 2-minute audit from Test A';
+  if (k === 'B') f['How to respond'] = 'Hit Reply to email them directly, or send them the booking link for a free 30-minute assessment.';
+  if (k === 'C') { f['Name'] = 'Test C'; f['Company'] = 'Preview check'; f['Their score'] = '42 out of 100 (Building momentum)'; }
+  var r = await window.LSForms.send(f);
+  document.getElementById('out').textContent += 'Test ' + k + ': ' + JSON.stringify(r) + ' ' + (window.LSForms.lastDebug || '') + '\n';
 }
 </script>
 </body></html>
