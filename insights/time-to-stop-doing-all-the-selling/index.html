@@ -199,8 +199,7 @@
             <div class="reveal rounded-3xl bg-white border border-slate-200 p-8 sm:p-10 shadow-sm">
                 <h2 class="text-xl font-extrabold text-tealPrimary">Get new articles by email</h2>
                 <p class="mt-2 text-sm text-slate-600">Practical marketing and sales ideas for business owners, by email.</p>
-                <form id="subscribeForm" action="https://api.web3forms.com/submit" method="POST" class="mt-5 flex flex-col sm:flex-row gap-3">
-                    <input type="hidden" name="access_key" value="c438dc0d-0228-4904-acff-8bbdc79cff8f">
+                <form id="subscribeForm" action="https://formsubmit.co/mike@launchscale.ca" method="POST" class="mt-5 flex flex-col sm:flex-row gap-3">
                     <input type="hidden" name="subject" value="New Newsletter Subscriber (article: time-to-stop-doing-all-the-selling)">
                     <input type="hidden" name="from_name" value="LaunchScale Website: Newsletter signup">
                     <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Leave this field empty<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
@@ -281,11 +280,18 @@
                 ok = true; // pretend it worked so the bot learns nothing; nothing is sent
             } else {
                 try {
-                    var payload = new FormData(form);
-                    payload.delete('company_website');
-                    var res = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Accept': 'application/json' }, body: payload });
+                    var payload = {};
+                    new FormData(form).forEach(function (value, key) {
+                        if (key === 'company_website' || key === 'botcheck') return;
+                        if (key === 'subject') key = '_subject';
+                        else if (key === 'from_name') key = 'Sent from';
+                        payload[key] = value;
+                    });
+                    payload._captcha = 'false';
+                    payload._template = 'table';
+                    var res = await fetch('https://formsubmit.co/ajax/mike@launchscale.ca', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) });
                     var data = await res.json();
-                    ok = res.ok && data.success === true;
+                    ok = res.ok && (data.success === true || data.success === 'true');
                 } catch (err) { ok = false; }
             }
             button.disabled = false;
