@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LaunchScale | Marketing and sales audits for small and mid-sized businesses</title>
-    <meta name="description" content="Find out if your marketing and sales are actually bringing in customers. LaunchScale checks what you spend against the customers it brings in, then helps you fix marketing, sales, or both. Book a free 30-minute call.">
+    <meta name="description" content="Find out if your marketing and sales are actually bringing in customers. LaunchScale checks what you spend against the customers it brings in, then helps you fix marketing, sales, or both. Book a free 30-minute assessment.">
     <link rel="canonical" href="https://www.launchscale.ca/">
     <meta name="robots" content="index, follow">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -35,7 +35,7 @@
         "@type": "ProfessionalService",
         "name": "LaunchScale",
         "url": "https://www.launchscale.ca/",
-        "description": "Independent marketing and sales audits, and part-time marketing and sales leadership, for small and mid-sized businesses.",
+        "description": "Independent marketing and sales audits, and ongoing marketing and sales leadership, for small and mid-sized businesses.",
         "areaServed": "CA"
     }
     </script>
@@ -105,9 +105,27 @@
             transition-delay: var(--reveal-delay, 0ms);
         }
         .js-anim .reveal.is-visible { opacity: 1; transform: none; }
-        /* Hero card floats gently */
-        @keyframes float-soft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .js-anim .float-soft { animation: float-soft 6s ease-in-out infinite; }
+        /* Hero card: the audit "runs" through each check, one at a time */
+        .audit-item { position: relative; overflow: hidden; display: flex; align-items: center; gap: 0.875rem; padding: 1rem; border-radius: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; transition: background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease; }
+        .audit-item .ai-label { font-size: 0.75rem; font-weight: 500; color: #64748b; transition: color 0.5s ease; }
+        .audit-item .ai-text { font-weight: 600; color: #1e293b; margin-top: 0.25rem; transition: color 0.5s ease; }
+        .audit-item.is-active { background: #0E525E; border-color: #0E525E; box-shadow: 0 10px 25px -8px rgba(14, 82, 94, 0.55); }
+        .audit-item.is-active .ai-label { color: #99f6e4; }
+        .audit-item.is-active .ai-text { color: #ffffff; }
+        .audit-item.is-active::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.18) 50%, transparent 80%); transform: translateX(-100%); animation: ai-scan 1.5s ease-in-out infinite; }
+        @keyframes ai-scan { to { transform: translateX(100%); } }
+        .ai-check { flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 9999px; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; margin-left: auto; transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .ai-check svg { width: 1rem; height: 1rem; color: #ffffff; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 0.45s ease 0.1s; }
+        .audit-item.is-active .ai-check { border-color: rgba(255,255,255,0.55); }
+        .audit-item.is-done .ai-check { background: #10b981; border-color: #10b981; transform: scale(1.08); }
+        .audit-item.is-done .ai-check svg { stroke-dashoffset: 0; }
+        .audit-progress { height: 6px; border-radius: 9999px; background: #e2e8f0; overflow: hidden; }
+        .audit-progress > div { height: 100%; width: 100%; border-radius: 9999px; background: linear-gradient(90deg, #0E525E, #F17022); transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+        .audit-result { transition: box-shadow 0.6s ease, transform 0.6s ease; }
+        .audit-card.is-complete .audit-result { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45), 0 12px 24px -10px rgba(15, 23, 42, 0.5); transform: translateY(-2px); }
+        @keyframes ai-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+        .js-anim .audit-card .ai-enter { opacity: 0; }
+        .js-anim .audit-card.in-view .ai-enter { animation: ai-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 140ms + 200ms); }
         /* Problem cards open to show more */
         .problem-card summary::-webkit-details-marker { display: none; }
         .problem-card[open] .problem-more { animation: fade-down 0.35s ease both; }
@@ -117,7 +135,8 @@
         .quiz-bar { transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto !important; }
-            .animate-pulse, .float-soft, .problem-more { animation: none !important; }
+            .animate-pulse, .problem-more, .audit-item::after, .ai-enter { animation: none !important; }
+            .ai-enter { opacity: 1 !important; }
             .bar-fill, .quiz-bar { transition: none !important; }
         }
     </style>
@@ -153,10 +172,10 @@
                 <!-- Action CTAs -->
                 <div class="hidden sm:flex items-center gap-3">
                     <button onclick="openModal('intakeModal')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-tealPrimary border border-tealPrimary/30 rounded-xl hover:bg-tealPrimary hover:text-white transition-all duration-200">
-                        2-Minute Check
+                        2-Minute Audit
                     </button>
                     <button onclick="openModal('calendlyModal')" class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-orangeAccent rounded-xl shadow-md hover:bg-orangeHover hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5">
-                        Book a Free Call
+                        Book a Free Assessment
                     </button>
                 </div>
 
@@ -181,10 +200,10 @@
             <a href="#contact" onclick="toggleMobileMenu()" class="block py-2 text-base font-medium text-slate-700 hover:text-orangeAccent">Contact</a>
             <div class="pt-4 flex flex-col gap-2">
                 <button onclick="toggleMobileMenu(); openModal('intakeModal');" class="w-full py-3 text-center text-sm font-semibold text-tealPrimary border border-tealPrimary/30 rounded-xl">
-                    Take the 2-minute check
+                    Take the 2-minute audit
                 </button>
                 <button onclick="toggleMobileMenu(); openModal('calendlyModal');" class="w-full py-3 text-center text-sm font-semibold text-white bg-orangeAccent rounded-xl shadow-md">
-                    Book a free 30-minute call
+                    Book a free 30-minute assessment
                 </button>
             </div>
         </div>
@@ -212,11 +231,11 @@
 
                         <div class="pt-4 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                             <button onclick="openModal('calendlyModal')" class="px-8 py-4 text-base font-bold text-white bg-orangeAccent rounded-xl shadow-xl hover:bg-orangeHover hover:shadow-2xl transition-all duration-200 transform hover:-translate-y-1 flex items-center justify-center gap-2">
-                                <span>Book a free 30-minute call</span>
+                                <span>Book a free 30-minute assessment</span>
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                             </button>
                             <button onclick="openModal('intakeModal')" class="px-8 py-4 text-base font-bold text-tealPrimary bg-white border border-slate-300 rounded-xl shadow-sm hover:border-tealPrimary hover:bg-slate-50 transition-all duration-200 flex items-center justify-center gap-2">
-                                <span>Take the 2-minute check</span>
+                                <span>Take the 2-minute audit</span>
                             </button>
                         </div>
 
@@ -227,19 +246,19 @@
                                 <div class="text-xs sm:text-sm font-medium text-slate-500">Audit, start to finish</div>
                             </div>
                             <div>
-                                <div class="text-2xl sm:text-3xl font-extrabold text-tealPrimary" data-countup>5</div>
-                                <div class="text-xs sm:text-sm font-medium text-slate-500">Numbers we check every month</div>
+                                <div class="text-2xl sm:text-3xl font-extrabold text-tealPrimary">Free</div>
+                                <div class="text-xs sm:text-sm font-medium text-slate-500">30-minute assessment to start</div>
                             </div>
                             <div>
-                                <div class="text-2xl sm:text-3xl font-extrabold text-tealPrimary" data-countup>1</div>
-                                <div class="text-xs sm:text-sm font-medium text-slate-500">Point of contact</div>
+                                <div class="text-2xl sm:text-3xl font-extrabold text-tealPrimary">Both</div>
+                                <div class="text-xs sm:text-sm font-medium text-slate-500">Marketing and sales, one team</div>
                             </div>
                         </div>
                     </div>
 
                     <!-- What the audit checks -->
                     <div class="lg:col-span-5 relative">
-                        <div class="float-soft relative mx-auto max-w-md lg:max-w-none glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200/80 space-y-6">
+                        <div id="auditCard" class="audit-card is-complete relative mx-auto max-w-md lg:max-w-none glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200/80 space-y-5">
                             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                                 <div class="flex items-center gap-3">
                                     <div class="w-3 h-3 rounded-full bg-rose-500"></div>
@@ -249,20 +268,37 @@
                                 <span class="text-xs font-semibold text-tealPrimary bg-tealPrimary/10 px-2.5 py-1 rounded-md">What the audit checks</span>
                             </div>
 
-                            <ul class="space-y-3 text-sm text-slate-700">
-                                <li class="p-4 rounded-xl bg-tealPrimary text-white shadow-md">
-                                    <div class="text-xs text-teal-200 font-medium">Marketing</div>
-                                    <div class="font-semibold mt-1">Where your leads come from, and what each one costs you</div>
+                            <div class="ai-enter space-y-2" style="--i:0">
+                                <div class="flex items-center justify-between text-xs font-semibold">
+                                    <span id="auditStatus" class="text-slate-500">Audit complete</span>
+                                    <span id="auditCount" class="text-tealPrimary">3 of 3</span>
+                                </div>
+                                <div class="audit-progress"><div id="auditBar"></div></div>
+                            </div>
+
+                            <ul class="space-y-3 text-sm">
+                                <li class="audit-item ai-enter is-done" style="--i:1">
+                                    <div>
+                                        <div class="ai-label">Marketing</div>
+                                        <div class="ai-text">Where your leads come from, and what each one costs you</div>
+                                    </div>
+                                    <span class="ai-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
                                 </li>
-                                <li class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                                    <div class="text-xs font-medium text-slate-500">Sales</div>
-                                    <div class="font-semibold text-slate-800 mt-1">What happens to a lead after the first call or email</div>
+                                <li class="audit-item ai-enter is-done" style="--i:2">
+                                    <div>
+                                        <div class="ai-label">Sales</div>
+                                        <div class="ai-text">What happens to a lead after the first call or email</div>
+                                    </div>
+                                    <span class="ai-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
                                 </li>
-                                <li class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                                    <div class="text-xs font-medium text-slate-500">The people you pay</div>
-                                    <div class="font-semibold text-slate-800 mt-1">Whether the work you pay for is actually being done</div>
+                                <li class="audit-item ai-enter is-done" style="--i:3">
+                                    <div>
+                                        <div class="ai-label">The people you pay</div>
+                                        <div class="ai-text">Whether the work you pay for is actually being done</div>
+                                    </div>
+                                    <span class="ai-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
                                 </li>
-                                <li class="p-4 rounded-xl bg-slate-900 text-slate-100 flex items-center gap-2">
+                                <li class="audit-result ai-enter p-4 rounded-xl bg-slate-900 text-slate-100 flex items-center gap-2" style="--i:4">
                                     <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     <span class="text-xs font-medium">You get a plain report and a list of what to keep, fix or stop</span>
                                 </li>
@@ -293,7 +329,7 @@
                         </summary>
                         <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
                             <p class="text-sm text-slate-700 leading-relaxed">In the audit, we line up what you pay each month against the leads and customers that work brings in, and give you plain questions to ask your agency. If you want, we can then manage them for you and check their work every month.</p>
-                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Book a free assessment</button>
                         </div>
                     </details>
                     <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
@@ -305,7 +341,7 @@
                         </summary>
                         <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
                             <p class="text-sm text-slate-700 leading-relaxed">We follow what happens to each lead after it arrives: who calls back, how quickly, and where things go quiet. Then we help you set up a simple follow-up routine so good leads stop slipping away.</p>
-                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Book a free assessment</button>
                         </div>
                     </details>
                     <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
@@ -317,7 +353,7 @@
                         </summary>
                         <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
                             <p class="text-sm text-slate-700 leading-relaxed">We match each month's spending to the leads and sales it brought in, so you can see what's behind the busy months. You also get a simple monthly dashboard, so you can keep checking it yourself.</p>
-                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Book a free assessment</button>
                         </div>
                     </details>
                     <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
@@ -329,7 +365,7 @@
                         </summary>
                         <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
                             <p class="text-sm text-slate-700 leading-relaxed">We help you write down how you sell, set up a simple routine for following up, and coach whoever does the selling, so more of it can happen without you.</p>
-                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Book a free assessment</button>
                         </div>
                     </details>
                     <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
@@ -340,8 +376,8 @@
                             <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orangeAccent"><span class="group-open:hidden">See how we help</span><span class="hidden group-open:inline">Show less</span><span class="text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span></span>
                         </summary>
                         <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
-                            <p class="text-sm text-slate-700 leading-relaxed">We can lead your marketing, your sales, or both on a part-time basis until you're ready to hire. When that time comes, we can help you work out what kind of person you actually need.</p>
-                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                            <p class="text-sm text-slate-700 leading-relaxed">Our team can lead your marketing, your sales, or both, without you taking on a full-time salary. When you're ready to hire, we help you work out who you actually need.</p>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Book a free assessment</button>
                         </div>
                     </details>
                     <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
@@ -353,7 +389,7 @@
                         </summary>
                         <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
                             <p class="text-sm text-slate-700 leading-relaxed">We look at how people find your website, what they do there and where they leave, then give you a short list of changes so more visitors call, book or ask for a quote.</p>
-                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Book a free assessment</button>
                         </div>
                     </details>
                 </div>
@@ -427,7 +463,7 @@
                         <li class="flex items-start gap-3"><svg class="w-5 h-5 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>A plain list of what to keep, fix or stop, in order of what matters most</span></li>
                         <li class="flex items-start gap-3"><svg class="w-5 h-5 text-orangeAccent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Questions to ask your agency or sales team, so your next meeting is about results</span></li>
                     </ul>
-                    <button onclick="openModal('calendlyModal')" class="mt-8 px-6 py-3 font-bold text-white bg-orangeAccent rounded-xl shadow-lg hover:bg-orangeHover transition-all">Book a free 30-minute call</button>
+                    <button onclick="openModal('calendlyModal')" class="mt-8 px-6 py-3 font-bold text-white bg-orangeAccent rounded-xl shadow-lg hover:bg-orangeHover transition-all">Book a free 30-minute assessment</button>
                 </div>
             </div>
         </section>
@@ -440,9 +476,9 @@
                     <p class="text-3xl sm:text-4xl font-extrabold text-tealPrimary">If you want help after that</p>
                 </div>
                 <div class="mt-10 bg-white p-8 sm:p-10 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-slate-700 leading-relaxed">
-                    <p>Some owners just want the audit, and that's fine. Others ask us to stay on part-time to lead their marketing, their sales, or both.</p>
+                    <p>Some owners just want the audit, and that's fine. Others ask our team to stay on and lead their marketing, their sales, or both.</p>
                     <p>On the marketing side, we manage the agency or freelancers for you and check their work every month. On the sales side, we set up a simple process for following up on every lead, coach whoever does the selling, and take some of it off your plate.</p>
-                    <p>When a job needs a specialist, such as ads or SEO, we bring in people we trust and keep them accountable for you. Either way, you get one point of contact and your money goes to what brings in customers.</p>
+                    <p>When a job needs a specialist, such as ads, SEO or web design, it goes to one of our partner specialists, and we keep them accountable for you. Either way, you deal with one team, and your money goes to what brings in customers.</p>
                     <button onclick="openModal('executiveModal')" class="mt-2 px-6 py-3 text-sm font-bold text-tealPrimary bg-white border border-tealPrimary/30 rounded-xl hover:bg-tealPrimary hover:text-white transition-all">Ask about ongoing help</button>
                 </div>
             </div>
@@ -456,26 +492,26 @@
                         <h2 class="text-xs font-bold uppercase tracking-widest text-orangeAccent">About</h2>
                         <p class="text-3xl sm:text-4xl font-extrabold text-tealPrimary">Why LaunchScale exists</p>
                         <p class="text-slate-600 text-base sm:text-lg leading-relaxed">LaunchScale started because business owners kept spending thousands on marketing, then losing good leads because nobody followed up properly, with no clear way to tell what was working.</p>
-                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">We're not an agency, and we don't sell ads. Our job is to be on your side of the table: we check the numbers, ask the hard questions, and hold the people you pay to the results they promised.</p>
-                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">We take on a small number of businesses at a time, so the founder is involved in every project.</p>
+                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">We don't sell ads, and we don't earn more when you spend more. Our job is to be on your side of the table: we check the numbers, ask the hard questions, and hold the people you pay to the results they promised.</p>
+                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">Our team works with a network of partner specialists, so each part of the work goes to someone who knows it well, and you still deal with one team.</p>
                     </div>
 
                     <!-- Who you'll work with.
-                         To add a partner or team member later, copy the founder card below and change the name and role. -->
+                         To add a team member later, copy the leadership card below and change the name, initials and role. -->
                     <div class="lg:col-span-5 space-y-6">
                         <div class="bg-bgLight p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-                            <div class="text-xs font-bold uppercase tracking-widest text-slate-500">Who you'll work with</div>
+                            <div class="text-xs font-bold uppercase tracking-widest text-slate-500">Leadership</div>
                             <div class="flex items-center gap-4">
                                 <div class="w-14 h-14 rounded-2xl bg-tealPrimary text-white flex items-center justify-center font-extrabold text-lg">MT</div>
                                 <div>
                                     <div class="font-bold text-slate-900">Mike Timperio</div>
-                                    <div class="text-sm text-orangeAccent font-medium">Founder</div>
+                                    <div class="text-sm text-orangeAccent font-medium">Founder &amp; Managing Director</div>
                                 </div>
                             </div>
                         </div>
                         <div class="bg-bgLight p-8 rounded-3xl border border-slate-200 shadow-sm space-y-2">
-                            <div class="font-bold text-slate-900">Specialists we bring in</div>
-                            <p class="text-sm text-slate-600 leading-relaxed">For ads, SEO, websites and other hands-on work, we bring in trusted specialists for the jobs that need them, and we manage them for you.</p>
+                            <div class="font-bold text-slate-900">Our partner specialists</div>
+                            <p class="text-sm text-slate-600 leading-relaxed">Ads, SEO, websites and other hands-on work are handled by trusted partner specialists. Our team picks the right people for each job and manages them for you.</p>
                         </div>
                     </div>
                 </div>
@@ -653,14 +689,14 @@
         <section id="contact" class="py-20 bg-tealPrimary text-white relative overflow-hidden">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-8">
                 <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Want a second look at your marketing and sales?</h2>
-                <p class="text-lg text-teal-100 max-w-2xl mx-auto">Book a free 30-minute call. Tell us what you're spending, how sales are going and what you're getting back, and we'll tell you honestly whether an audit makes sense for you.</p>
+                <p class="text-lg text-teal-100 max-w-2xl mx-auto">In a free 30-minute assessment, tell us what you're spending, how sales are going and what you're getting back. We'll tell you honestly whether a full audit makes sense for you.</p>
 
                 <div class="pt-4 flex flex-col sm:flex-row gap-4 justify-center">
                     <button onclick="openModal('calendlyModal')" class="px-8 py-4 font-bold text-white bg-orangeAccent rounded-xl shadow-xl hover:bg-orangeHover transition-all transform hover:-translate-y-1">
-                        Book a free call
+                        Book a free assessment
                     </button>
                     <button onclick="openModal('intakeModal')" class="px-8 py-4 font-bold text-tealPrimary bg-white rounded-xl shadow-md hover:bg-slate-100 transition-all">
-                        Take the 2-minute check
+                        Take the 2-minute audit
                     </button>
                     <a href="mailto:mike@launchscale.ca" class="px-8 py-4 font-bold text-white border border-white/30 rounded-xl hover:bg-white/10 transition-all">
                         Email us at mike@launchscale.ca
@@ -684,7 +720,7 @@
                         <span class="text-xl font-extrabold text-white">Launch<span class="text-orangeAccent">Scale</span></span>
                     </a>
                     <p class="text-sm text-slate-400 max-w-sm">
-                        Independent marketing and sales audits, and part-time marketing and sales leadership, for small and mid-sized businesses.
+                        Independent marketing and sales audits, and ongoing marketing and sales leadership, for small and mid-sized businesses.
                     </p>
                 </div>
 
@@ -741,14 +777,14 @@
             <div class="p-4 bg-tealPrimary text-white flex justify-between items-center">
                 <div class="font-bold text-sm sm:text-base flex items-center gap-2">
                     <svg class="w-5 h-5 text-orangeAccent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    Book your free 30-minute call
+                    Book your free 30-minute assessment
                 </div>
                 <button onclick="closeModal('calendlyModal')" aria-label="Close" class="text-slate-300 hover:text-white p-1">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
             <div id="calendlyIntro" class="px-4 py-3 bg-white border-b border-slate-200">
-                <p class="text-sm font-semibold text-slate-900 leading-snug">A free 30-minute call with Mike Timperio to talk through where your sales and marketing stand and what to look at first.</p>
+                <p class="text-sm font-semibold text-slate-900 leading-snug">A free 30-minute assessment with our team. We look at where your marketing and sales stand today and what to focus on first.</p>
                 <p class="text-xs text-slate-500 mt-1">Pick any time that suits you. A confirmation arrives by email right after you book.</p>
             </div>
             <div id="calendlyHost" class="flex-1 w-full min-h-0 bg-slate-50 relative overflow-y-auto">
@@ -763,8 +799,8 @@
         <div class="relative bg-white w-full max-w-xl rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto z-10 p-6 sm:p-8 space-y-6" role="dialog" aria-modal="true" aria-labelledby="intakeTitle">
             <div class="flex justify-between items-center border-b border-slate-100 pb-4">
                 <div>
-                    <h3 id="intakeTitle" class="text-xl font-bold text-tealPrimary">2-Minute Growth Intake</h3>
-                    <p id="intakeSubtitle" class="text-xs text-slate-500">Answer 8 quick questions for an instant snapshot of where to focus first.</p>
+                    <h3 id="intakeTitle" class="text-xl font-bold text-tealPrimary">2-Minute Audit</h3>
+                    <p id="intakeSubtitle" class="text-xs text-slate-500">Answer 8 quick questions and get an instant snapshot of where to focus first.</p>
                 </div>
                 <button onclick="closeModal('intakeModal')" class="text-slate-400 hover:text-slate-600" aria-label="Close">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -941,7 +977,7 @@
             host.innerHTML = '';
             const frame = document.createElement('iframe');
             frame.src = url;
-            frame.title = 'Book a free 30-minute call';
+            frame.title = 'Book a free 30-minute assessment';
             frame.className = 'w-full h-full border-0';
             host.appendChild(frame);
         }
@@ -1319,7 +1355,7 @@
             html += '</ul></div>' +
                 '<p class="text-xs text-slate-500 italic">This is a quick self-check based only on your answers. It is not an audit of your real numbers. A full audit looks at your actual accounts and results.</p>' +
                 '<div class="flex flex-col sm:flex-row gap-3">' +
-                '<button type="button" onclick="closeModal(\'intakeModal\'); openModal(\'calendlyModal\');" class="flex-1 py-3.5 text-sm font-bold text-white bg-orangeAccent rounded-xl hover:bg-orangeHover transition shadow-lg">Book a Free 30-Minute Call</button>' +
+                '<button type="button" onclick="closeModal(\'intakeModal\'); openModal(\'calendlyModal\');" class="flex-1 py-3.5 text-sm font-bold text-white bg-orangeAccent rounded-xl hover:bg-orangeHover transition shadow-lg">Book a Free 30-Minute Assessment</button>' +
                 '<button type="button" onclick="closeModal(\'intakeModal\')" class="px-6 py-3.5 text-sm font-semibold text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition">Close</button></div>' +
                 '<p class="text-xs text-slate-500 text-center">Your answers have been sent to our team, and we will follow up by email.</p>';
 
@@ -1344,8 +1380,8 @@
             document.getElementById('intakeResults').classList.add('hidden');
             document.getElementById('intakeResults').innerHTML = '';
             form.classList.remove('hidden');
-            document.getElementById('intakeTitle').textContent = '2-Minute Growth Intake';
-            document.getElementById('intakeSubtitle').textContent = 'Answer 8 quick questions for an instant snapshot of where to focus first.';
+            document.getElementById('intakeTitle').textContent = '2-Minute Audit';
+            document.getElementById('intakeSubtitle').textContent = 'Answer 8 quick questions and get an instant snapshot of where to focus first.';
             showQuizStep(0);
         }
 
@@ -1464,6 +1500,61 @@
 
             targets.forEach(el => io.observe(el));
             document.querySelectorAll('[data-countup]').forEach(el => io.observe(el));
+        })();
+    </script>
+    <script>
+        // Hero card: walk through each audit check, tick it off, then show the result. Repeats while on screen.
+        (function () {
+            const card = document.getElementById('auditCard');
+            if (!card || !document.documentElement.classList.contains('js-anim')) return;
+            const items = Array.from(card.querySelectorAll('.audit-item'));
+            const bar = document.getElementById('auditBar');
+            const status = document.getElementById('auditStatus');
+            const count = document.getElementById('auditCount');
+            const labels = items.map(li => li.querySelector('.ai-label').textContent);
+            let timers = [], running = false, visible = false;
+            const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+            function reset() {
+                card.classList.remove('is-complete');
+                items.forEach(li => li.classList.remove('is-active', 'is-done'));
+                bar.style.width = '0%';
+                status.textContent = 'Starting the audit';
+                status.className = 'text-slate-500';
+                count.textContent = '0 of ' + items.length;
+            }
+            function run() {
+                if (running) return;
+                running = true;
+                reset();
+                const step = 1700;
+                items.forEach((li, i) => {
+                    later(() => {
+                        items.forEach(x => x.classList.remove('is-active'));
+                        li.classList.add('is-active');
+                        status.textContent = 'Checking: ' + labels[i];
+                    }, 900 + i * step);
+                    later(() => {
+                        li.classList.remove('is-active');
+                        li.classList.add('is-done');
+                        bar.style.width = Math.round(((i + 1) / items.length) * 100) + '%';
+                        count.textContent = (i + 1) + ' of ' + items.length;
+                    }, 900 + i * step + step - 250);
+                });
+                const done = 900 + items.length * step;
+                later(() => {
+                    card.classList.add('is-complete');
+                    status.textContent = 'Audit complete';
+                    status.className = 'text-emerald-600';
+                }, done);
+                later(() => { running = false; if (visible && !document.hidden) run(); }, done + 4500);
+            }
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    visible = entry.isIntersecting;
+                    if (visible) { card.classList.add('in-view'); run(); }
+                });
+            }, { threshold: 0.35 });
+            io.observe(card);
         })();
     </script>
 </body>
