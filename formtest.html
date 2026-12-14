@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Form test</title></head>
+<body style="font-family:sans-serif;padding:20px">
+<h1>Form test (preview only)</h1>
+<button id="b1" onclick="go(1)">Send test 1: name and score only</button><br><br>
+<button id="b2" onclick="go(2)">Send test 2: plus blockers and focus</button><br><br>
+<button id="b3" onclick="go(3)">Send test 3: plus all answers</button>
+<pre id="out"></pre>
+<script src="/form-tracking.js"></script>
+<script>
+async function go(n) {
+  var f = {
+    _subject: 'New 2-minute audit from Test ' + n,
+    email: 'test.visitor' + n + '@launchscale.ca',
+    'What happened': 'Test ' + n + ' finished the 2-minute audit on your website',
+    'Name': 'Test ' + n,
+    'Company': 'Preview check',
+    'Their score': '42 out of 100 (Building momentum)'
+  };
+  if (n >= 2) {
+    f['Holding them back'] = 'Not enough good leads are coming in | Deals take too long to close';
+    f['Where to focus first'] = 'Sales process, Lead flow';
+    f['Area scores'] = 'Lead flow 50 out of 100 | Tracking and results 50 out of 100 | Sales process 25 out of 100';
+  }
+  if (n >= 3) {
+    f['Their answers'] = 'Roughly how much revenue does your business bring in each year? 1M to 5M | Where do most of your new customers come from today? Mostly referrals and word of mouth | Do you know what it costs you to win one new customer? Roughly, but I have not worked it out';
+  }
+  f['How to respond'] = 'Hit Reply to email them directly, or send them the booking link for a free 30-minute assessment.';
+  var r = await window.LSForms.send(f);
+  document.getElementById('out').textContent += 'Test ' + n + ': ' + JSON.stringify(r) + ' ' + (window.LSForms.lastDebug || '') + '\n';
+}
+</script>
+</body></html>
