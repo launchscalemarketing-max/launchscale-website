@@ -96,17 +96,24 @@
         /* ---- Gentle scroll animations (only active when js-anim is set; see head script) ---- */
         .js-anim .reveal {
             opacity: 0;
-            translate: 0 18px;
-            transition: opacity 0.7s ease, translate 0.7s ease;
+            transform: translateY(32px);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
             transition-delay: var(--reveal-delay, 0ms);
         }
-        .js-anim .reveal.is-visible { opacity: 1; translate: 0 0; }
+        .js-anim .reveal.is-visible { opacity: 1; transform: none; }
+        /* Hero card floats gently */
+        @keyframes float-soft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .js-anim .float-soft { animation: float-soft 6s ease-in-out infinite; }
+        /* Problem cards open to show more */
+        .problem-card summary::-webkit-details-marker { display: none; }
+        .problem-card[open] .problem-more { animation: fade-down 0.35s ease both; }
+        @keyframes fade-down { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
         .bar-fill { transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: 250ms; }
         .js-anim .bar-fill:not(.is-filled) { width: 0 !important; }
         .quiz-bar { transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto !important; }
-            .animate-pulse { animation: none !important; }
+            .animate-pulse, .float-soft, .problem-more { animation: none !important; }
             .bar-fill, .quiz-bar { transition: none !important; }
         }
     </style>
@@ -228,7 +235,7 @@
 
                     <!-- What the audit checks -->
                     <div class="lg:col-span-5 relative">
-                        <div class="relative mx-auto max-w-md lg:max-w-none glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200/80 space-y-6">
+                        <div class="float-soft relative mx-auto max-w-md lg:max-w-none glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200/80 space-y-6">
                             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                                 <div class="flex items-center gap-3">
                                     <div class="w-3 h-3 rounded-full bg-rose-500"></div>
@@ -263,40 +270,88 @@
             </div>
         </section>
 
-        <!-- SECTION 2: SOUND FAMILIAR? -->
+        <!-- SECTION 2: SOUND FAMILIAR? (tap a card to see how we help) -->
         <section class="py-20 bg-white border-y border-slate-200/70">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-3xl mx-auto space-y-4">
                     <h2 class="text-xs font-bold uppercase tracking-widest text-orangeAccent">The problem</h2>
                     <p class="text-3xl sm:text-4xl font-extrabold text-tealPrimary">Sound familiar?</p>
+                    <p class="text-slate-600 text-base sm:text-lg">Tap any card to see how we help.</p>
                 </div>
 
-                <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg transition-all duration-300">
-                        <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-xl mb-4">01</div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">You pay an agency or freelancer every month, but you're not sure what you get for it.</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">The reports are full of clicks and impressions, and none of it tells you how many new customers came in.</p>
-                    </div>
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg transition-all duration-300">
-                        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-xl mb-4">02</div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">Leads come in, but too few turn into paying customers.</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Calls go unreturned, quotes don't get followed up, and nobody tracks what happens after the first conversation.</p>
-                    </div>
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg transition-all duration-300">
-                        <div class="w-12 h-12 rounded-xl bg-tealPrimary/10 text-tealPrimary flex items-center justify-center font-bold text-xl mb-4">03</div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">Some months are busy and others are quiet.</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">You can't tell which ads, posts, listings or sales efforts are behind either.</p>
-                    </div>
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg transition-all duration-300">
-                        <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xl mb-4">04</div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">You're still the one doing most of the selling.</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Growth stops whenever you're busy with everything else.</p>
-                    </div>
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg transition-all duration-300">
-                        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xl mb-4">05</div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">You've thought about hiring a marketing or sales manager.</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">A full-time hire costs more than most businesses your size can justify yet.</p>
-                    </div>
+                <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
+                    <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
+                        <summary class="cursor-pointer list-none">
+                            <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-xl mb-4">01</div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">You pay an agency or freelancer every month, but you're not sure what you get for it.</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">The reports are full of clicks and impressions, and none of it tells you how many new customers came in.</p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orangeAccent"><span class="group-open:hidden">See how we help</span><span class="hidden group-open:inline">Show less</span><span class="text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span></span>
+                        </summary>
+                        <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
+                            <p class="text-sm text-slate-700 leading-relaxed">In the audit, we line up what you pay each month against the leads and customers that work brings in, and give you plain questions to ask your agency. If you want, we can then manage them for you and check their work every month.</p>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                        </div>
+                    </details>
+                    <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
+                        <summary class="cursor-pointer list-none">
+                            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-xl mb-4">02</div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Leads come in, but too few turn into paying customers.</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">Calls go unreturned, quotes don't get followed up, and nobody tracks what happens after the first conversation.</p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orangeAccent"><span class="group-open:hidden">See how we help</span><span class="hidden group-open:inline">Show less</span><span class="text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span></span>
+                        </summary>
+                        <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
+                            <p class="text-sm text-slate-700 leading-relaxed">We follow what happens to each lead after it arrives: who calls back, how quickly, and where things go quiet. Then we help you set up a simple follow-up routine so good leads stop slipping away.</p>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                        </div>
+                    </details>
+                    <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
+                        <summary class="cursor-pointer list-none">
+                            <div class="w-12 h-12 rounded-xl bg-tealPrimary/10 text-tealPrimary flex items-center justify-center font-bold text-xl mb-4">03</div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Some months are busy and others are quiet.</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">You can't tell which ads, posts, listings or sales efforts are behind either.</p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orangeAccent"><span class="group-open:hidden">See how we help</span><span class="hidden group-open:inline">Show less</span><span class="text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span></span>
+                        </summary>
+                        <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
+                            <p class="text-sm text-slate-700 leading-relaxed">We match each month's spending to the leads and sales it brought in, so you can see what's behind the busy months. You also get a simple monthly dashboard, so you can keep checking it yourself.</p>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                        </div>
+                    </details>
+                    <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
+                        <summary class="cursor-pointer list-none">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xl mb-4">04</div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">You're still the one doing most of the selling.</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">Growth stops whenever you're busy with everything else.</p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orangeAccent"><span class="group-open:hidden">See how we help</span><span class="hidden group-open:inline">Show less</span><span class="text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span></span>
+                        </summary>
+                        <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
+                            <p class="text-sm text-slate-700 leading-relaxed">We help you write down how you sell, set up a simple routine for following up, and coach whoever does the selling, so more of it can happen without you.</p>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                        </div>
+                    </details>
+                    <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
+                        <summary class="cursor-pointer list-none">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xl mb-4">05</div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">You've thought about hiring a marketing or sales manager.</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">A full-time hire costs more than most businesses your size can justify yet.</p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orangeAccent"><span class="group-open:hidden">See how we help</span><span class="hidden group-open:inline">Show less</span><span class="text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span></span>
+                        </summary>
+                        <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
+                            <p class="text-sm text-slate-700 leading-relaxed">We can lead your marketing, your sales, or both on a part-time basis until you're ready to hire. When that time comes, we can help you work out what kind of person you actually need.</p>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                        </div>
+                    </details>
+                    <details class="problem-card group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orangeAccent/50 hover:shadow-lg hover:-translate-y-1 open:border-orangeAccent/60 open:bg-white open:shadow-lg transition-all duration-300">
+                        <summary class="cursor-pointer list-none">
+                            <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xl mb-4">06</div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">People visit your website, but few of them call or book.</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">Visitors look around and leave, and nobody knows why or what would get them to reach out.</p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orangeAccent"><span class="group-open:hidden">See how we help</span><span class="hidden group-open:inline">Show less</span><span class="text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span></span>
+                        </summary>
+                        <div class="problem-more mt-4 pt-4 border-t border-slate-200 space-y-4">
+                            <p class="text-sm text-slate-700 leading-relaxed">We look at how people find your website, what they do there and where they leave, then give you a short list of changes so more visitors call, book or ask for a quote.</p>
+                            <button type="button" onclick="openModal('calendlyModal')" class="text-sm font-bold text-tealPrimary underline underline-offset-4 hover:text-orangeAccent">Talk it through on a free call</button>
+                        </div>
+                    </details>
                 </div>
             </div>
         </section>
