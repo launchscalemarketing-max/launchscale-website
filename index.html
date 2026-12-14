@@ -1105,7 +1105,7 @@
                 '<input id="quizEmail" type="email" name="email" autocomplete="email" placeholder="name@company.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary"></div>' +
                 '<div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="quizCompany">Company <span class="font-normal normal-case text-slate-400">(optional)</span></label>' +
                 '<input id="quizCompany" type="text" name="company" autocomplete="organization" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary"></div>' +
-                '<p class="text-xs text-slate-500">We use your details only to follow up on your request. We'll review your answers and be in touch by email.</p>' +
+                '<p class="text-xs text-slate-500">We use your details only to follow up on your request. We will review your answers and be in touch by email.</p>' +
                 '</div>';
             wrap.innerHTML = html;
             showQuizStep(0);
@@ -1313,7 +1313,7 @@
             button.disabled = false;
             if (sent) {
                 form.reset();
-                alert('Thank you for reaching out! We'll reply to your email within 24 hours.');
+                alert('Thank you for reaching out! We will reply to your email within 24 hours.');
                 closeModal('executiveModal');
             } else {
                 errorMsg.classList.remove('hidden');
