@@ -1172,7 +1172,7 @@
                 form.reset();
                 openModal('newsletterModal');
             } else {
-                note.textContent = 'Sorry, we could not complete your subscription. Please try again in a moment.';
+                note.textContent = 'Sorry, we could not complete your subscription. Please try again in a moment.' + (/formdebug/.test(location.hash) && window.LSForms && window.LSForms.lastError ? ' Reason: ' + window.LSForms.lastError : '');
             }
         }
 
