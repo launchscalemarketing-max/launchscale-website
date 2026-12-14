@@ -203,15 +203,18 @@
                     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                     body: JSON.stringify(body)
                 });
-                var result = await response.json();
+                var result = {};
+                try { result = await response.json(); } catch (e) { result = { message: 'HTTP ' + response.status }; }
                 if (response.ok && (result.success === true || result.success === 'true')) return { ok: true };
                 lastMessage = clean(result && result.message, 300);
+                if (/activat/i.test(lastMessage)) window.LSForms.lastError = lastMessage;
                 if (/activat/i.test(lastMessage)) return { ok: false, needsActivation: true, message: lastMessage };
             } catch (err) {
                 lastMessage = clean(err && err.message, 300);
             }
             if (attempt === 0) await wait(1500);
         }
+        window.LSForms.lastError = lastMessage;
         return { ok: false, message: lastMessage };
     }
 
