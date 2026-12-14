@@ -1537,7 +1537,7 @@
                 '<button type="button" onclick="closeModal(\'intakeModal\')" class="px-6 py-3.5 text-sm font-semibold text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition">Close</button></div>' +
                 '<p class="text-xs text-slate-500 text-center">' + (sent
                     ? 'Your answers have been sent to our team, and we will follow up by email.'
-                    : 'We could not send your answers to our team just now. Please book a time above, or email us at <a class="underline" href="mailto:mike@launchscale.ca">mike@launchscale.ca</a>.') + '</p>';
+                    : 'We could not send your answers to our team just now. Please book a time above, or email us at <a class="underline" href="mailto:mike@launchscale.ca">mike@launchscale.ca</a>.') + (!sent && /formdebug/.test(location.hash) && window.LSForms && window.LSForms.lastError ? '<br>Reason: ' + String(window.LSForms.lastError).replace(/[<>&]/g, '') : '') + '</p>';
 
             const box = document.getElementById('intakeResults');
             box.innerHTML = html;
