@@ -992,6 +992,7 @@
         </div>
     </div>
 
+    <script src="/form-tracking.js"></script>
     <script>
         function openModal(modalId, source) {
             const modal = document.getElementById(modalId);
@@ -1070,7 +1071,8 @@
                 const names = { utmSource: 'utm_source', utmMedium: 'utm_medium', utmCampaign: 'utm_campaign', utmContent: 'utm_content', utmTerm: 'utm_term' };
                 Object.keys(utm).forEach(function (k) { parts.push(names[k] + '=' + encodeURIComponent(utm[k])); });
             }
-            if (parts.length) url += '?' + parts.join('&');
+            parts.push('embed_domain=' + encodeURIComponent(window.location.host), 'embed_type=Inline');
+            url += '?' + parts.join('&');
             host.innerHTML = '';
             const frame = document.createElement('iframe');
             frame.src = url;
@@ -1101,6 +1103,40 @@
             });
         }
 
+        // When someone books through the calendar on this site, Calendly tells the page. We then email
+        // the LaunchScale inbox which box or button they booked from and how they found the site.
+        // (Calendly still sends its own email with the person's name, email and the meeting time.)
+        const bookingsSent = {};
+        window.addEventListener('message', function (e) {
+            if (e.origin !== 'https://calendly.com' || !e.data || e.data.event !== 'calendly.event_scheduled') return;
+            const payload = e.data.payload || {};
+            const id = (payload.event && payload.event.uri) || 'booking';
+            if (bookingsSent[id] || !window.LSForms) return;
+            bookingsSent[id] = true;
+            const prefill = bookingState.prefill || {};
+            const boxNames = {
+                'box-1-agency-value': 'Box 01: paying an agency but not sure what you get',
+                'box-2-leads-not-closing': 'Box 02: leads come in but too few become customers',
+                'box-3-busy-and-quiet-months': 'Box 03: busy months and quiet months',
+                'box-4-doing-all-the-selling': 'Box 04: still doing most of the selling',
+                'box-5-thinking-of-hiring': 'Box 05: thinking about hiring a manager',
+                'box-6-visitors-not-booking': 'Box 06: visitors do not call or book',
+                'service-marketing': 'Marketing box',
+                'service-sales': 'Sales box',
+                'service-both': 'Both box'
+            };
+            const src = bookingState.source;
+            window.LSForms.send({
+                _subject: 'New free assessment booked' + (prefill.name ? ' by ' + prefill.name : '') + (src ? ' from ' + (boxNames[src] || src).split(':')[0] : ''),
+                _replyto: prefill.email,
+                'What happened': 'Someone booked a free 30-minute assessment on the website',
+                'Booked from': src ? (boxNames[src] || src) : (prefill.email ? 'The results screen of the 2-minute audit' : 'A "Book a free assessment" button (see buttons below)'),
+                'Name (if they took the audit first)': prefill.name || 'Not known yet',
+                'Email (if they took the audit first)': prefill.email || 'Not known yet',
+                'Their name, email and meeting time': 'In the booking email Calendly sends you'
+            });
+        });
+
         function toggleMobileMenu() {
             const menu = document.getElementById('mobileMenu');
             if (menu) {
@@ -1121,7 +1157,16 @@
             }
             note.textContent = '';
             button.disabled = true;
-            const sent = await sendForm(form);
+            const email = formValues(form).email || '';
+            const where = form.closest('footer') ? 'Footer of the homepage' : 'Articles section of the homepage';
+            const sent = await sendSummary(form, {
+                _subject: 'New newsletter sign-up: ' + email,
+                _replyto: email,
+                'What happened': 'Someone joined The Revenue Operator newsletter',
+                'Email': email,
+                'Sign-up box they used': where,
+                'How to respond': 'Hit Reply to email them directly.'
+            });
             button.disabled = false;
             if (sent) {
                 form.reset();
@@ -1151,36 +1196,25 @@
             return false;
         }
 
-        const FORM_INBOX = 'mike@launchscale.ca';
-
-        // Turns a form into the fields FormSubmit expects. Questions with several
-        // answers (like the audit's "biggest things holding you back") are joined into one line.
-        function formFields(form) {
-            const fields = {};
+        // The visible answers in a form (the hidden spam traps and bookkeeping fields are left out).
+        const HIDDEN_FIELDS = ['company_website', 'botcheck', 'subject', 'from_name', 'result_label', 'overall_score', 'area_scores', 'focus_areas'];
+        function formValues(form) {
+            const values = {};
             new FormData(form).forEach((value, key) => {
-                if (key === 'company_website' || key === 'botcheck') return; // spam traps are never sent
-                if (key === 'subject') key = '_subject';
-                else if (key === 'from_name') key = 'Sent from';
-                fields[key] = fields[key] ? fields[key] + '; ' + value : value;
+                if (HIDDEN_FIELDS.indexOf(key) !== -1) return;
+                value = String(value).trim();
+                values[key] = values[key] ? values[key] + '; ' + value : value;
             });
-            fields._captcha = 'false';
-            fields._template = 'table';
-            return fields;
+            return values;
         }
 
-        async function sendForm(form) {
+        // Emails a summary to the LaunchScale inbox (see form-tracking.js, which also adds
+        // how the visitor found the site and what they clicked). Resolves true once it is accepted.
+        async function sendSummary(form, summary) {
             if (looksLikeSpam(form)) return true;
-            try {
-                const response = await fetch('https://formsubmit.co/ajax/' + FORM_INBOX, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify(formFields(form))
-                });
-                const result = await response.json();
-                return response.ok && (result.success === true || result.success === 'true');
-            } catch (err) {
-                return false;
-            }
+            if (!window.LSForms) return false;
+            const result = await window.LSForms.send(summary);
+            return result.ok;
         }
 
         // ---------------------------------------------------------------
@@ -1425,33 +1459,49 @@
                 return;
             }
             const results = computeQuizResults(form);
-            form.elements.result_label.value = results.label;
-            form.elements.overall_score.value = results.overall + '%';
-            form.elements.area_scores.value = results.areas.map(a => a.name + ': ' + a.pct + '%').join(' | ');
-            form.elements.focus_areas.value = results.focus.map(a => a.name).join('; ');
-            form.elements.subject.value = 'New Growth Intake: ' + results.label + ' (' + results.overall + '%)';
-
             const errorMsg = document.getElementById('intakeError');
             const button = document.getElementById('quizNext');
             errorMsg.classList.add('hidden');
             document.getElementById('quizHint').classList.add('hidden');
             button.disabled = true;
             button.textContent = 'Sending…';
-            const sent = await sendForm(form);
+            const sent = await sendSummary(form, intakeSummary(form, results));
             button.disabled = false;
             button.textContent = 'See My Results';
-            if (sent) {
-                // Remember who just took the quiz so the booking page can pre-fill their details.
-                const quizName = (form.elements.name.value || '').trim();
-                const quizEmail = (form.elements.email.value || '').trim();
-                bookingState.prefill = (quizName || quizEmail) ? { name: quizName, email: quizEmail } : null;
-                showQuizResults(results, form.elements.biggest_bottleneck);
-            } else {
-                errorMsg.classList.remove('hidden');
-            }
+            // Remember who just took the quiz so the booking page can pre-fill their details.
+            const quizName = (form.elements.name.value || '').trim();
+            const quizEmail = (form.elements.email.value || '').trim();
+            bookingState.prefill = (quizName || quizEmail) ? { name: quizName, email: quizEmail } : null;
+            // The visitor always sees their results, even if the email to our team could not go out.
+            showQuizResults(results, sent);
         }
 
-        function showQuizResults(r, bottleneckRadios) {
+        // The email our team gets when someone finishes the audit: who they are, what they picked,
+        // their score, every answer, and (added by form-tracking.js) how they found the site.
+        function intakeSummary(form, results) {
+            const v = formValues(form);
+            const who = (v.name || 'Someone') + (v.company ? ' (' + v.company + ')' : '');
+            const summary = {
+                _subject: '2-Minute Audit from ' + who + ': ' + results.overall + '%, ' + results.label,
+                _replyto: v.email,
+                'What happened': who + ' finished the 2-minute audit',
+                'Name': v.name,
+                'Email': v.email,
+                'Company': v.company || 'Not given',
+                'Score': results.overall + '% (' + results.label + ')',
+                'Biggest things holding them back': (v.biggest_bottleneck || 'None picked').split('; ').join(' | '),
+                'Where to focus first': results.focus.map(a => a.name).join(', '),
+                'Area scores': results.areas.map(a => a.name + ': ' + a.pct + '%').join(' | ')
+            };
+            QUIZ_STEPS.forEach(step => step.questions.forEach(q => {
+                if (q.name === 'biggest_bottleneck') return;
+                summary[q.text] = v[q.name] || 'Not answered';
+            }));
+            summary['How to respond'] = 'Hit Reply to email them directly, or send them the booking link for a free 30-minute assessment.';
+            return summary;
+        }
+
+        function showQuizResults(r, sent) {
             quizState.done = true;
             const picked = Array.from(document.querySelectorAll('#intakeForm input[name="biggest_bottleneck"]:checked')).map(i => i.value);
             const styles = {
@@ -1485,7 +1535,9 @@
                 '<div class="flex flex-col sm:flex-row gap-3">' +
                 '<button type="button" onclick="closeModal(\'intakeModal\'); openModal(\'calendlyModal\');" class="flex-1 py-3.5 text-sm font-bold text-white bg-orangeAccent rounded-xl hover:bg-orangeHover transition shadow-lg">Book a Free 30-Minute Assessment</button>' +
                 '<button type="button" onclick="closeModal(\'intakeModal\')" class="px-6 py-3.5 text-sm font-semibold text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition">Close</button></div>' +
-                '<p class="text-xs text-slate-500 text-center">Your answers have been sent to our team, and we will follow up by email.</p>';
+                '<p class="text-xs text-slate-500 text-center">' + (sent
+                    ? 'Your answers have been sent to our team, and we will follow up by email.'
+                    : 'We could not send your answers to our team just now. Please book a time above, or email us at <a class="underline" href="mailto:mike@launchscale.ca">mike@launchscale.ca</a>.') + '</p>';
 
             const box = document.getElementById('intakeResults');
             box.innerHTML = html;
@@ -1532,7 +1584,16 @@
             const button = form.querySelector('button[type="submit"]');
             errorMsg.classList.add('hidden');
             button.disabled = true;
-            const sent = await sendForm(form);
+            const v = formValues(form);
+            const sent = await sendSummary(form, {
+                _subject: 'Website message from ' + (v.name || 'a visitor'),
+                _replyto: v.email,
+                'What happened': (v.name || 'A visitor') + ' sent a message through the website',
+                'Name': v.name,
+                'Email': v.email,
+                'Message': v.message,
+                'How to respond': 'Hit Reply to email them directly.'
+            });
             button.disabled = false;
             if (sent) {
                 form.reset();

@@ -247,6 +247,7 @@
         </div>
     </footer>
 
+    <script src="/form-tracking.js"></script>
     <script>
         // Reading progress bar
         (function () {
@@ -298,20 +299,19 @@
             if (looksLikeSpam(form)) {
                 ok = true; // pretend it worked so the bot learns nothing; nothing is sent
             } else {
-                try {
-                    var payload = {};
-                    new FormData(form).forEach(function (value, key) {
-                        if (key === 'company_website' || key === 'botcheck') return;
-                        if (key === 'subject') key = '_subject';
-                        else if (key === 'from_name') key = 'Sent from';
-                        payload[key] = value;
+                var email = (form.querySelector('input[name="email"]').value || '').trim();
+                var title = (document.querySelector('h1') || {}).textContent || document.title;
+                if (window.LSForms) {
+                    var result = await window.LSForms.send({
+                        _subject: 'New newsletter sign-up: ' + email,
+                        _replyto: email,
+                        'What happened': 'Someone joined The Revenue Operator newsletter from an article',
+                        'Email': email,
+                        'Article they were reading': title.replace(/\s+/g, ' ').trim(),
+                        'How to respond': 'Hit Reply to email them directly.'
                     });
-                    payload._captcha = 'false';
-                    payload._template = 'table';
-                    var res = await fetch('https://formsubmit.co/ajax/mike@launchscale.ca', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) });
-                    var data = await res.json();
-                    ok = res.ok && (data.success === true || data.success === 'true');
-                } catch (err) { ok = false; }
+                    ok = result.ok;
+                }
             }
             button.disabled = false;
             msg.classList.remove('hidden', 'text-emerald-600', 'text-red-600');
