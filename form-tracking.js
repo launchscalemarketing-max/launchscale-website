@@ -117,7 +117,7 @@
         var label = clean(el.getAttribute('aria-label') || el.textContent, 70).replace(/[→›]+$/, '').trim();
         if (!label || SKIP.test(label)) return;
         var where = whereOnPage(el);
-        remember('clicks', '"' + label + '"' + (where ? ' (' + where + ')' : ''));
+        remember('clicks', '\u201C' + label + '\u201D' + (where ? ' (' + where + ')' : ''));
     }, true);
 
     function deviceType() {
