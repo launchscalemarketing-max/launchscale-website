@@ -1,0 +1,7 @@
+{
+  "redirects": [
+    { "source": "/launchscale_website.html", "destination": "/", "permanent": true },
+    { "source": "/index.txt", "destination": "/", "permanent": true },
+    { "source": "/index.html", "destination": "/", "permanent": true }
+  ]
+}
