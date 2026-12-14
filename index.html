@@ -7,13 +7,21 @@
     <meta name="description" content="LaunchScale provides fractional sales executive leadership and revenue architecture for HealthTech, Commercial Services, and B2B SaaS companies. Book a revenue audit.">
     <link rel="canonical" href="https://www.launchscale.ca/">
     <meta name="robots" content="index, follow">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <!-- Social sharing -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="LaunchScale">
     <meta property="og:title" content="LaunchScale | B2B Sales Strategy & Revenue Engine Execution">
     <meta property="og:description" content="Fractional sales executive leadership and revenue architecture for HealthTech, Commercial Services, and B2B SaaS.">
     <meta property="og:url" content="https://www.launchscale.ca/">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="https://www.launchscale.ca/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="LaunchScale">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://www.launchscale.ca/og-image.png">
     <meta name="twitter:title" content="LaunchScale | B2B Sales Strategy & Revenue Engine Execution">
     <meta name="twitter:description" content="Fractional sales executive leadership and revenue architecture for HealthTech, Commercial Services, and B2B SaaS.">
     <!-- Structured data for search engines -->
@@ -143,7 +151,7 @@
 
                 <!-- Mobile Hamburger Button -->
                 <div class="flex lg:hidden">
-                    <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-600 hover:text-tealPrimary hover:bg-slate-100 focus:outline-none">
+                    <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Open or close the menu" class="p-2 rounded-lg text-slate-600 hover:text-tealPrimary hover:bg-slate-100 focus:outline-none">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path id="menuIcon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
@@ -750,7 +758,7 @@
                         </div>
 
                         <h3 class="text-2xl sm:text-3xl font-extrabold leading-snug">
-                            The Revenue Operator: Practical marketing and sales ideas for business owners, in your inbox twice a month
+                            The Revenue Operator: Practical marketing and sales ideas for business owners, by email
                         </h3>
 
                         <form action="https://api.web3forms.com/submit" method="POST" onsubmit="handleNewsletterSubmit(event)" class="pt-2 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
@@ -775,7 +783,7 @@
 </form>
                         <p class="text-xs text-teal-100/80">By subscribing you agree to receive emails from LaunchScale. You can unsubscribe at any time.</p>
 
-                        <p class="text-xs text-teal-200">No spam. Unsubscribe anytime. Joined by 3,500+ B2B tech & services founders.</p>
+                        <p class="text-xs text-teal-200">No spam. Unsubscribe anytime.</p>
                     </div>
                 </div>
 
@@ -836,7 +844,7 @@
                 <!-- Compact Footer Newsletter Form -->
                 <div class="md:col-span-4 space-y-3">
                     <div class="font-bold text-white uppercase text-xs tracking-wider">The Revenue Operator</div>
-                    <p class="text-xs text-slate-400">Practical marketing and sales ideas for business owners, in your inbox twice a month.</p>
+                    <p class="text-xs text-slate-400">Practical marketing and sales ideas for business owners, by email.</p>
                     <form action="https://api.web3forms.com/submit" method="POST" onsubmit="handleNewsletterSubmit(event)" class="flex gap-2">
     <input type="hidden" name="access_key" value="c438dc0d-0228-4904-acff-8bbdc79cff8f">
     <input type="hidden" name="subject" value="New Newsletter Subscriber (Footer)">
@@ -879,12 +887,16 @@
                     <svg class="w-5 h-5 text-orangeAccent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                     Schedule Your 30-Minute Revenue Growth Audit
                 </div>
-                <button onclick="closeModal('calendlyModal')" class="text-slate-300 hover:text-white p-1">
+                <button onclick="closeModal('calendlyModal')" aria-label="Close" class="text-slate-300 hover:text-white p-1">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <div class="flex-1 w-full bg-slate-50">
-                <iframe src="https://calendly.com/launchscalemarketing/30min" class="w-full h-full border-0"></iframe>
+            <div id="calendlyIntro" class="px-4 py-3 bg-white border-b border-slate-200">
+                <p class="text-sm font-semibold text-slate-900 leading-snug">A free 30-minute call with Mike Timperio to talk through where your sales and marketing stand and what to look at first.</p>
+                <p class="text-xs text-slate-500 mt-1">Pick any time that suits you. A confirmation arrives by email right after you book.</p>
+            </div>
+            <div id="calendlyHost" class="flex-1 w-full min-h-0 bg-slate-50 relative overflow-y-auto">
+                <p class="absolute inset-0 flex items-center justify-center text-sm text-slate-400">Loading the calendar…</p>
             </div>
         </div>
     </div>
@@ -948,7 +960,7 @@
                     <h3 class="text-xl font-bold text-tealPrimary">Direct Executive Inquiry</h3>
                     <p class="text-xs text-slate-500">Connect directly with a LaunchScale partner.</p>
                 </div>
-                <button onclick="closeModal('executiveModal')" class="text-slate-400 hover:text-slate-600">
+                <button onclick="closeModal('executiveModal')" aria-label="Close" class="text-slate-400 hover:text-slate-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -989,7 +1001,7 @@
             <h3 class="text-2xl font-extrabold text-tealPrimary">Subscription Confirmed!</h3>
             <p class="text-sm font-semibold text-orangeAccent">Welcome to The Revenue Operator.</p>
             <p class="text-sm text-slate-600 leading-relaxed">
-                You'll get practical marketing and sales ideas for business owners in your inbox twice a month.
+                You'll get practical marketing and sales ideas for business owners by email.
             </p>
             <button onclick="closeModal('newsletterModal')" class="w-full py-3 bg-tealPrimary text-white font-bold rounded-xl text-sm shadow-md hover:bg-tealDark transition">
                 Back to LaunchScale
@@ -1003,7 +1015,7 @@
         <div class="relative bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden z-10 p-6 sm:p-8 space-y-6">
             <div class="flex justify-between items-start border-b border-slate-100 pb-4">
                 <h3 id="articleTitle" class="text-xl font-bold text-tealPrimary pr-6">Article Preview</h3>
-                <button onclick="closeModal('articleModal')" class="text-slate-400 hover:text-slate-600 shrink-0">
+                <button onclick="closeModal('articleModal')" aria-label="Close" class="text-slate-400 hover:text-slate-600 shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -1026,6 +1038,7 @@
                 modal.classList.remove('hidden');
                 document.body.style.overflow = 'hidden';
             }
+            if (modalId === 'calendlyModal') showBooking();
         }
 
         function closeModal(modalId) {
@@ -1034,6 +1047,67 @@
                 modal.classList.add('hidden');
                 document.body.style.overflow = '';
             }
+        }
+
+        // Booking pop-up. The Calendly calendar is only loaded when someone opens the pop-up,
+        // using Calendly's own embed script so a quiz taker's name and email can be pre-filled.
+        // If that script is blocked or slow, a plain Calendly frame is shown instead.
+        const BOOKING_URL = 'https://calendly.com/launchscalemarketing/30min';
+        const bookingState = { prefill: null, shownKey: null, script: null };
+
+        function loadCalendlyScript() {
+            if (bookingState.script) return bookingState.script;
+            bookingState.script = new Promise(function (resolve, reject) {
+                if (window.Calendly && window.Calendly.initInlineWidget) { resolve(); return; }
+                const s = document.createElement('script');
+                s.src = 'https://assets.calendly.com/assets/external/widget.js';
+                s.async = true;
+                s.onload = function () {
+                    if (window.Calendly && window.Calendly.initInlineWidget) resolve();
+                    else reject(new Error('Calendly script loaded without its widget'));
+                };
+                s.onerror = function () { reject(new Error('Calendly script could not be loaded')); };
+                document.head.appendChild(s);
+                setTimeout(function () { reject(new Error('Calendly script timed out')); }, 6000);
+            });
+            bookingState.script.catch(function () { bookingState.script = null; });
+            return bookingState.script;
+        }
+
+        function showBookingFrame(host, prefill) {
+            let url = BOOKING_URL;
+            if (prefill) {
+                const parts = [];
+                if (prefill.name) parts.push('name=' + encodeURIComponent(prefill.name));
+                if (prefill.email) parts.push('email=' + encodeURIComponent(prefill.email));
+                if (parts.length) url += '?' + parts.join('&');
+            }
+            host.innerHTML = '';
+            const frame = document.createElement('iframe');
+            frame.src = url;
+            frame.title = 'Book a free 30-minute call';
+            frame.className = 'w-full h-full border-0';
+            host.appendChild(frame);
+        }
+
+        function showBooking() {
+            const host = document.getElementById('calendlyHost');
+            if (!host) return;
+            const prefill = bookingState.prefill;
+            const key = prefill ? prefill.name + '|' + prefill.email : '';
+            if (bookingState.shownKey === key) return; // this calendar is already on screen
+            bookingState.shownKey = key;
+            loadCalendlyScript().then(function () {
+                const box = document.createElement('div');
+                box.style.cssText = 'min-width:320px;width:100%;height:100%;';
+                host.innerHTML = '';
+                host.appendChild(box);
+                const options = { url: BOOKING_URL, parentElement: box };
+                if (prefill) options.prefill = { name: prefill.name, email: prefill.email };
+                window.Calendly.initInlineWidget(options);
+            }).catch(function () {
+                showBookingFrame(host, prefill);
+            });
         }
 
         function toggleMobileMenu() {
@@ -1349,6 +1423,10 @@
             button.disabled = false;
             button.textContent = 'See My Results';
             if (sent) {
+                // Remember who just took the quiz so the booking page can pre-fill their details.
+                const quizName = (form.elements.name.value || '').trim();
+                const quizEmail = (form.elements.email.value || '').trim();
+                bookingState.prefill = (quizName || quizEmail) ? { name: quizName, email: quizEmail } : null;
                 showQuizResults(results, form.elements.biggest_bottleneck);
             } else {
                 errorMsg.classList.remove('hidden');
