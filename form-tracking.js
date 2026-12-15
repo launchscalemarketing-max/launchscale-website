@@ -20,7 +20,7 @@
     // Web address of the "LaunchScale audit backup" Google script in Mike's Google account.
     // When filled in, each finished 2-minute audit is also sent there: it adds a row to the
     // form submissions sheet and emails Mike from his own Gmail, so no outside spam filter can drop it.
-    var BACKUP_URL = '';
+    var BACKUP_URL = 'https://script.google.com/macros/s/AKfycbyaqaX_Y6xWampP45jD57kRznLc53VvfvP8SAmGl7du2h-ncQQ4fTg1ggUaKz9J0Cbp/exec';
     var STORE_KEY = 'ls_visit_v1';
     var TRACKED_TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'msclkid'];
     var SECTION_NAMES = {
