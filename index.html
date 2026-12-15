@@ -1385,6 +1385,12 @@
                 return true;
             }
             if (!window.LSForms) return false;
+            if (alwaysSend && window.LSForms.sendBackup) {
+                // Finished audits go two ways at once: Formspree, and the Google script backup.
+                const both = await Promise.all([window.LSForms.send(summary), window.LSForms.sendBackup(summary)]);
+                if (window.LSForms.backupDebug) window.LSForms.lastDebug = (window.LSForms.lastDebug || '') + ' | ' + window.LSForms.backupDebug;
+                return both[0].ok || both[1];
+            }
             const result = await window.LSForms.send(summary);
             return result.ok;
         }
@@ -1518,8 +1524,10 @@
                 '<input id="quizName" type="text" name="name" autocomplete="name" placeholder="Alex Morgan" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary"></div>' +
                 '<div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="quizEmail">Work email</label>' +
                 '<input id="quizEmail" type="email" name="email" autocomplete="email" placeholder="name@company.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary"></div>' +
-                '<div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="quizCompany">Company <span class="font-normal normal-case text-slate-400">(optional)</span></label>' +
-                '<input id="quizCompany" type="text" name="company" autocomplete="organization" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary"></div>' +
+                '<div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="quizCompany">Company</label>' +
+                '<input id="quizCompany" type="text" name="company" autocomplete="organization" placeholder="Your company name" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary"></div>' +
+                '<div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="quizPhone">Phone <span class="font-normal normal-case text-slate-400">(optional)</span></label>' +
+                '<input id="quizPhone" type="tel" name="phone" autocomplete="tel" placeholder="905 555 0123" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-tealPrimary"></div>' +
                 '<p class="text-xs text-slate-500">We use your details only to follow up on your request. We will review your answers and be in touch by email.</p>' +
                 '</div>';
             wrap.innerHTML = html;
@@ -1558,9 +1566,11 @@
             if (n < QUIZ_LAST) {
                 return QUIZ_STEPS[n].questions.every(q => form.querySelector('input[name="' + q.name + '"]:checked'));
             }
-            const name = document.getElementById('quizName');
-            const email = document.getElementById('quizEmail');
-            return name.value.trim().length > 0 && email.value.trim().length > 0 && email.checkValidity();
+            const name = document.getElementById('quizName').value.trim();
+            const email = document.getElementById('quizEmail').value.trim();
+            const company = document.getElementById('quizCompany').value.trim();
+            // A real-looking email: something@something.something
+            return name.length > 1 && company.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
         }
 
         function showQuizHint(text) {
@@ -1613,7 +1623,7 @@
 
         function quizAdvance() {
             if (!quizStepComplete(quizState.step)) {
-                showQuizHint('Please answer each question to continue.');
+                showQuizHint(quizState.step === QUIZ_LAST ? 'Please add your name, a valid work email and your company to see your results.' : 'Please answer each question to continue.');
                 return;
             }
             showQuizStep(quizState.step + 1);
@@ -1627,7 +1637,7 @@
                 return;
             }
             if (!quizStepComplete(QUIZ_LAST)) {
-                showQuizHint('Please add your name and a valid email so we know where to send your results.');
+                showQuizHint('Please add your name, a valid work email and your company to see your results.');
                 return;
             }
             const results = computeQuizResults(form);
@@ -1666,6 +1676,7 @@
                 'What happened': who + ' finished the 2-minute audit on your website',
                 'Name': plain(v.name),
                 'Company': plain(v.company) || 'Not given',
+                'Phone': plain(v.phone) || 'Not given',
                 'Their score': results.overall + ' out of 100 (' + results.label + ')',
                 'Holding them back': plain((v.biggest_bottleneck || 'None picked').split('; ').join(' | ')),
                 'Where to focus first': results.focus.map(a => a.name).join(', '),

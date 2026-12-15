@@ -17,6 +17,10 @@
     // Formspree form ID (the letters after formspree.io/f/). When filled in, every form sends
     // through Formspree first, and through FormSubmit only if Formspree can't take it.
     var FORMSPREE_ID = 'myejwbwy';
+    // Web address of the "LaunchScale audit backup" Google script in Mike's Google account.
+    // When filled in, each finished 2-minute audit is also sent there: it adds a row to the
+    // form submissions sheet and emails Mike from his own Gmail, so no outside spam filter can drop it.
+    var BACKUP_URL = '';
     var STORE_KEY = 'ls_visit_v1';
     var TRACKED_TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'msclkid'];
     var SECTION_NAMES = {
@@ -241,8 +245,27 @@
         return { ok: false, message: lastMessage };
     }
 
+    // Sends the same details to the Google script backup. Resolves true once the request goes out.
+    async function sendBackup(fields) {
+        if (!BACKUP_URL) return false;
+        var body = {};
+        Object.keys(fields).forEach(function (k) { if (fields[k] !== undefined && fields[k] !== null && fields[k] !== '') body[k] = String(fields[k]); });
+        var tags = visitFields();
+        Object.keys(tags).forEach(function (k) { if (!(k in body)) body[k] = tags[k]; });
+        try {
+            // text/plain with no-cors keeps the browser from blocking the request; the reply can't be read.
+            await fetch(BACKUP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+            window.LSForms.backupDebug = 'Backup sent';
+            return true;
+        } catch (err) {
+            window.LSForms.backupDebug = 'Backup failed: ' + clean(err && err.message, 200);
+            return false;
+        }
+    }
+
     window.LSForms = {
         send: send,
+        sendBackup: sendBackup,
         visitFields: visitFields,
         remember: function (text) { remember('clicks', text); }
     };
