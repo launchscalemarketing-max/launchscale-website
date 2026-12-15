@@ -1048,7 +1048,7 @@
             <form id="intakeForm" onsubmit="handleIntakeSubmit(event)" class="space-y-5" novalidate>
                 <input type="hidden" name="subject" value="New Growth Intake">
     <input type="hidden" name="from_name" value="LaunchScale Website: Intake quiz">
-    <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Leave this field empty<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+    <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Leave this field empty<input type="text" name="hp_extra" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore="true"></label></div>
                 <input type="hidden" name="result_label" value="">
                 <input type="hidden" name="overall_score" value="">
                 <input type="hidden" name="area_scores" value="">
@@ -1348,7 +1348,7 @@
         // When one trips, we pretend the send worked so the bot learns nothing, and nothing reaches your inbox.
         function looksLikeSpam(form) {
             // 1. A hidden field that people never see but bots fill in
-            const trap = form.querySelector('input[name="company_website"]');
+            const trap = form.querySelector('input[name="company_website"], input[name="hp_extra"]');
             if (trap && trap.value.trim() !== '') return 'hidden trap field was filled';
             const box = form.querySelector('input[name="botcheck"]');
             if (box && box.checked) return 'hidden check box was ticked';
@@ -1361,7 +1361,7 @@
         }
 
         // The visible answers in a form (the hidden spam traps and bookkeeping fields are left out).
-        const HIDDEN_FIELDS = ['company_website', 'botcheck', 'subject', 'from_name', 'result_label', 'overall_score', 'area_scores', 'focus_areas'];
+        const HIDDEN_FIELDS = ['company_website', 'hp_extra', 'botcheck', 'subject', 'from_name', 'result_label', 'overall_score', 'area_scores', 'focus_areas'];
         function formValues(form) {
             const values = {};
             new FormData(form).forEach((value, key) => {
@@ -1374,9 +1374,13 @@
 
         // Emails a summary to the LaunchScale inbox (see form-tracking.js, which also adds
         // how the visitor found the site and what they clicked). Resolves true once it is accepted.
-        async function sendSummary(form, summary) {
+        async function sendSummary(form, summary, alwaysSend) {
             const spamReason = looksLikeSpam(form);
-            if (spamReason) {
+            if (spamReason && alwaysSend) {
+                // A person who finished every step is almost never a bot, and browser autofill can fill
+                // the hidden trap field by mistake. Send it anyway, with a note, so no real lead is lost.
+                summary['Spam check'] = 'Flagged (' + spamReason + '), sent anyway. Often this is just the browser filling in a hidden box.';
+            } else if (spamReason) {
                 if (window.LSForms) window.LSForms.lastDebug = 'Not sent: spam check (' + spamReason + ')';
                 return true;
             }
@@ -1633,7 +1637,7 @@
             document.getElementById('quizHint').classList.add('hidden');
             button.disabled = true;
             button.textContent = 'Sending…';
-            const sent = await sendSummary(form, intakeSummary(form, results));
+            const sent = await sendSummary(form, intakeSummary(form, results), true);
             button.disabled = false;
             button.textContent = 'See My Results';
             // Remember who just took the quiz so the booking page can pre-fill their details.
