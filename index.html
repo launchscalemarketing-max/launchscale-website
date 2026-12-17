@@ -1573,7 +1573,19 @@
             const email = document.getElementById('quizEmail').value.trim();
             const company = document.getElementById('quizCompany').value.trim();
             // A real-looking email: something@something.something
-            return name.length > 1 && company.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+            return name.length > 1 && company.length > 0 && quizEmailValid(email);
+        }
+
+        // Catches typos like a semicolon or a missing dot in the work email
+        function quizEmailValid(email) {
+            return /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(email);
+        }
+
+        // The message under step 5: a clear email note when only the email is off
+        function quizLastStepHint() {
+            const email = document.getElementById('quizEmail').value.trim();
+            if (email && !quizEmailValid(email)) return 'Invalid email format. Check your email and try again.';
+            return 'Please add your name, a valid work email and your company to see your results.';
         }
 
         function showQuizHint(text) {
@@ -1626,7 +1638,7 @@
 
         function quizAdvance() {
             if (!quizStepComplete(quizState.step)) {
-                showQuizHint(quizState.step === QUIZ_LAST ? 'Please add your name, a valid work email and your company to see your results.' : 'Please answer each question to continue.');
+                showQuizHint(quizState.step === QUIZ_LAST ? quizLastStepHint() : 'Please answer each question to continue.');
                 return;
             }
             showQuizStep(quizState.step + 1);
@@ -1640,7 +1652,7 @@
                 return;
             }
             if (!quizStepComplete(QUIZ_LAST)) {
-                showQuizHint('Please add your name, a valid work email and your company to see your results.');
+                showQuizHint(quizLastStepHint());
                 return;
             }
             const results = computeQuizResults(form);
