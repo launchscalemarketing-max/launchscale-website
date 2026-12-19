@@ -1238,7 +1238,7 @@
                 const names = { utmSource: 'utm_source', utmMedium: 'utm_medium', utmCampaign: 'utm_campaign', utmContent: 'utm_content', utmTerm: 'utm_term' };
                 Object.keys(utm).forEach(function (k) { parts.push(names[k] + '=' + encodeURIComponent(utm[k])); });
             }
-            parts.push('embed_domain=' + encodeURIComponent(window.location.host), 'embed_type=Inline');
+            parts.push('hide_event_type_details=1', 'embed_domain=' + encodeURIComponent(window.location.host), 'embed_type=Inline');
             url += '?' + parts.join('&');
             host.innerHTML = '';
             const frame = document.createElement('iframe');
@@ -1260,7 +1260,8 @@
                 box.style.cssText = 'min-width:320px;width:100%;height:100%;';
                 host.innerHTML = '';
                 host.appendChild(box);
-                const options = { url: BOOKING_URL, parentElement: box };
+                // The pop-up already says what the call is, so Calendly's own header is hidden and the dates show sooner.
+                const options = { url: BOOKING_URL + '?hide_event_type_details=1', parentElement: box };
                 if (prefill) options.prefill = { name: prefill.name, email: prefill.email };
                 const utm = bookingUtm();
                 if (utm) options.utm = utm;
